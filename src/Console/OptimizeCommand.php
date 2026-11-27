@@ -22,14 +22,14 @@ use function implode;
 use function trim;
 
 /** Web-Fassungen per Konsole anlegen – etwa für viele Videos auf einmal oder beim Einrichten einer Website */
-#[AsCommand(name: 'video:optimize', description: 'Legt Aufträge für Fassungen eines Videos an (z. B. web480,web720,web1080,webm)')]
+#[AsCommand(name: 'video:optimize', description: 'Queues jobs for versions of a video (e.g. web480,web720,web1080,webm)')]
 final class OptimizeCommand extends AbstractCommand
 {
     public function __invoke(
         SymfonyStyle $io,
         #[Argument(description: 'Dateiname im Medienpool')] string $file,
         #[Argument(description: 'Vorlagen, mit Komma getrennt')] string $presets,
-        #[Option(description: 'Aufträge gleich hier abarbeiten statt im Hintergrund')] bool $run = false,
+        #[Option(description: 'Process the jobs right here instead of in the background')] bool $run = false,
     ): int {
         $media = Media::get($file);
         if (null === $media || !VideoEditorAddon::isVideo($media)) {
@@ -50,9 +50,9 @@ final class OptimizeCommand extends AbstractCommand
         foreach ($list as $preset) {
             Jobs::add($media->fileName, 'optimize', ['preset' => $preset->value, 'mode' => 'version'], null);
         }
-        $io->writeln(count($list) . ' Auftrag/Aufträge angelegt.');
+        $io->writeln(count($list) . ' job(s) queued.');
         if ($run) {
-            $io->writeln(Worker::run(3300) . ' Auftrag/Aufträge bearbeitet.');
+            $io->writeln(Worker::run(3300) . ' job(s) processed.');
         } else {
             Worker::start();
         }

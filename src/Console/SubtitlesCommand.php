@@ -18,7 +18,7 @@ use function file_get_contents;
 use function is_file;
 
 /** Untertitel aus einer VTT- oder SRT-Datei übernehmen – gesäubert, als WebVTT mit dem Video verknüpft */
-#[AsCommand(name: 'video:subtitles', description: 'Übernimmt Untertitel (VTT/SRT) für ein Video; eine vorhandene Spur derselben Sprache und Art wird ersetzt')]
+#[AsCommand(name: 'video:subtitles', description: 'Imports subtitles (VTT/SRT) for a video; an existing track of the same language and kind is replaced')]
 final class SubtitlesCommand extends AbstractCommand
 {
     public function __invoke(

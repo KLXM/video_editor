@@ -3,6 +3,7 @@
 namespace Klxm\VideoEditor;
 
 use Redaxo\Core\Database\Sql;
+use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Security\User;
 
 use function array_map;
@@ -140,7 +141,7 @@ final class Jobs
     {
         $limit = date('Y-m-d H:i:s', time() - $staleSeconds);
         Sql::factory()->setQuery('UPDATE ' . self::TABLE . ' SET status = ?, message = ? WHERE status = ? AND startdate < ?',
-            [self::FAILED, 'Zeitüberschreitung – der Auftrag wurde nicht beendet.', self::RUNNING, $limit]);
+            [self::FAILED, I18n::rawMsg('video_editor_error_timeout'), self::RUNNING, $limit]);
         Sql::factory()->setQuery('DELETE FROM ' . self::TABLE . ' WHERE status IN (?, ?, ?) AND finishdate < ?',
             [self::DONE, self::FAILED, self::CANCELED, date('Y-m-d H:i:s', time() - 30 * 86_400)]);
     }

@@ -9,13 +9,13 @@ use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /** Wartende Video-Aufträge abarbeiten (startet der Editor im Hintergrund; auch für eigene Cronjobs) */
-#[AsCommand(name: 'video:work', description: 'Arbeitet wartende Aufträge des Video-Editors ab')]
+#[AsCommand(name: 'video:work', description: 'Processes waiting jobs of the video editor')]
 final class WorkCommand extends AbstractCommand
 {
-    public function __invoke(SymfonyStyle $io, #[Option(description: 'Höchstdauer in Sekunden')] int $seconds = 3300): int
+    public function __invoke(SymfonyStyle $io, #[Option(description: 'Maximum duration in seconds')] int $seconds = 3300): int
     {
         $done = Worker::run($seconds);
-        $io->writeln($done . ' Auftrag/Aufträge bearbeitet.');
+        $io->writeln($done . ' job(s) processed.');
 
         return 0;
     }

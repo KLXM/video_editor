@@ -11,9 +11,9 @@ final class Cronjobs
     public static function work(): string
     {
         if (!Jobs::hasQueued()) {
-            return 'Keine wartenden Aufträge.';
+            return 'No jobs waiting.';
         }
 
-        return Worker::run(50) . ' Video-Auftrag/Aufträge bearbeitet.';
+        return Worker::run(50) . ' video job(s) processed.';
     }
 }

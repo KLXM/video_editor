@@ -3,6 +3,7 @@
 namespace Klxm\VideoEditor;
 
 use Redaxo\Core\Exception\UserMessageException;
+use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\Filesystem\Dir;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Path;
@@ -116,14 +117,14 @@ final class Worker
             }
             $ffmpeg = Ffmpeg::binary();
             if (null === $ffmpeg) {
-                Jobs::finish($id, Jobs::FAILED, message: 'ffmpeg ist nicht verfügbar.');
+                Jobs::finish($id, Jobs::FAILED, message: I18n::rawMsg('video_editor_error_ffmpeg'));
 
                 return;
             }
             Dir::create($tmpDir);
             $plan = self::plan($job, $media, $ffmpeg, $tmpDir);
             if (null === $plan) {
-                Jobs::finish($id, Jobs::FAILED, message: 'Unbekannter Auftrag oder ungültige Angaben.');
+                Jobs::finish($id, Jobs::FAILED, message: I18n::rawMsg('video_editor_error_job'));
 
                 return;
             }
@@ -155,7 +156,7 @@ final class Worker
                     return;
                 }
                 if ($result['timeout']) {
-                    Jobs::finish($id, Jobs::FAILED, message: 'Zeitüberschreitung nach ' . self::timeout() . ' s.', log: $log);
+                    Jobs::finish($id, Jobs::FAILED, message: I18n::rawMsg('video_editor_error_timeout_after', self::timeout()), log: $log);
 
                     return;
                 }
@@ -324,6 +325,6 @@ final class Worker
         $lines = array_filter(array_map('trim', explode("\n", $err)));
         $last = array_slice($lines, -3);
 
-        return '' !== implode('', $last) ? implode(' · ', $last) : 'ffmpeg ist mit einem Fehler beendet worden.';
+        return '' !== implode('', $last) ? implode(' · ', $last) : I18n::rawMsg('video_editor_error_ffmpeg_failed');
     }
 }
