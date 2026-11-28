@@ -142,3 +142,7 @@ video_editor_error_job = Unbekannter Auftrag oder ungültige Angaben.
 video_editor_error_timeout_after = Zeitüberschreitung nach {0} s.
 video_editor_error_ffmpeg_failed = ffmpeg ist mit einem Fehler beendet worden.
 video_editor_error_timeout = Zeitüberschreitung – der Auftrag wurde nicht beendet.
+
+# fluid (optional): media fields with videos
+video_editor_fluid_edit = Video bearbeiten
+video_editor_fluid_edit_hint = Video bearbeiten (Optimieren, Poster, Untertitel …) – öffnet den Medienpool in einem neuen Tab

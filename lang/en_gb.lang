@@ -142,3 +142,7 @@ video_editor_error_job = Unknown job or invalid data.
 video_editor_error_timeout_after = Timeout after {0} s.
 video_editor_error_ffmpeg_failed = ffmpeg ended with an error.
 video_editor_error_timeout = Timeout – the job did not finish.
+
+# fluid (optional): media fields with videos
+video_editor_fluid_edit = Edit video
+video_editor_fluid_edit_hint = Edit video (optimise, poster, subtitles …) – opens the media pool in a new tab
