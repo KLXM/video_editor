@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.5 – 2026-11-28
+
+- **Versionswert in den Adressen:** `VideoEditor::sources()`, die Ausgabe `VideoEditor::html()` (Quellen und Vorschaubild) und die Bearbeitungsansicht hängen einen Wert aus dem Dateidatum an (`?v=…`, neu: `VideoEditor::versioned()`). Ein ersetztes Video – neu geschnitten oder neu kodiert – bekommt so eine neue Adresse; Browser, allen voran Safari auf iPhone und Mac, liefern sonst lange die alte Fassung aus dem Cache.
+
 ## 1.0.0-beta.4 – 2026-11-28
 
 - **Autark:** Die Anbindung an fluid („Video bearbeiten“ in Medienfeldern) liegt jetzt in fluid_plus. video_editor enthält keinen Code mehr für fluid.

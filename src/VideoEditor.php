@@ -11,13 +11,16 @@ use Redaxo\Core\MediaPool\Media;
 
 use function array_key_last;
 use function count;
+use function filemtime;
 use function file_get_contents;
 use function in_array;
 use function is_file;
 use function is_string;
 use function ksort;
+use function md5;
 use function Redaxo\Core\View\escape;
 use function strtolower;
+use function substr;
 
 /**
  * Öffentliche Schnittstelle für Templates, Module und andere AddOns (z. B. fluid): was der Video-Editor zu einem
@@ -51,7 +54,7 @@ final class VideoEditor
     /**
      * Quellen für <video> in der Reihenfolge, in der der Browser sie prüfen soll: kleinere MP4-Web-Fassungen mit
      * Media-Query für schmale Bildschirme (480p bis 640 px, 720p bis 1280 px Breite), dann die WebM-Fassung, dann die
-     * größte MP4-Fassung – ohne MP4-Fassung das Original. Mit $small (etwa für Hintergrundvideos) bleiben 1080p und
+     * größte MP4-Fassung – ohne MP4-Fassung das Original. Jede Adresse trägt einen Versionswert (versioned()). Mit $small (etwa für Hintergrundvideos) bleiben 1080p und
      * WebM weg, sofern es eine kleinere Fassung gibt.
      *
      * @return list<array{file: string, url: string, type: string, media: string}>
@@ -97,11 +100,22 @@ final class VideoEditor
         foreach ($files as [$name, $media]) {
             $item = Media::get($name);
             if (null !== $item) {
-                $sources[] = ['file' => $item->fileName, 'url' => $item->getUrl(), 'type' => (string) $item->type, 'media' => $media];
+                $sources[] = ['file' => $item->fileName, 'url' => self::versioned($item), 'type' => (string) $item->type, 'media' => $media];
             }
         }
 
         return $sources;
+    }
+
+    /**
+     * Adresse eines Videos mit Versionswert aus dem Dateidatum: Wird eine Datei ersetzt (neu geschnitten, neu kodiert),
+     * bekommt sie eine neue Adresse – Browser, allen voran Safari, halten Videos sonst lange im Cache.
+     */
+    public static function versioned(Media $media): string
+    {
+        $file = Path::media($media->fileName);
+
+        return $media->getUrl() . (is_file($file) ? '?v=' . substr(md5((string) filemtime($file)), 0, 8) : '');
     }
 
     /**
@@ -197,7 +211,7 @@ final class VideoEditor
             ? ' muted autoplay loop playsinline disablepictureinpicture aria-hidden="true"'
             : ' controls playsinline preload="' . $preload . '"';
         if (null !== $poster) {
-            $attributes .= ' poster="' . escape($poster->getUrl()) . '"';
+            $attributes .= ' poster="' . escape(self::versioned($poster)) . '"';
         }
         if (!$background && isset($options['label']) && '' !== $options['label']) {
             $attributes .= ' aria-label="' . escape($options['label']) . '"';

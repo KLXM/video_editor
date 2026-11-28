@@ -148,7 +148,7 @@ final class Api extends ApiFunction
             'canReplace' => VideoEditorAddon::mayReplace($user),
             'version' => Ffmpeg::version(),
             'file' => $media->fileName,
-            'url' => $media->getUrl(),
+            'url' => VideoEditor::versioned($media),
             // für Editor und Vorschau: mit Range-Anfragen, damit der Browser springen kann
             'stream' => StreamApi::url($media),
             'extension' => $media->getExtension(),
