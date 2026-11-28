@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.4 – 2026-11-28
+
+- **Autark:** Die Anbindung an fluid („Video bearbeiten“ in Medienfeldern) liegt jetzt in fluid_plus. video_editor enthält keinen Code mehr für fluid.
+
 ## 1.0.0-beta.3 – 2026-11-28
 
 - **Anbindung an fluid als Dialog** (`FluidDialog` mit `#[AsFluidDialog]`, `assets/fluid-dialog.js`): „Video bearbeiten“ in Medienfeldern mit Video, nur mit Recht auf den Video-Editor; funktioniert jetzt auch auf der Website. Ohne fluid ändert sich nichts.
