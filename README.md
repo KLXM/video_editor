@@ -2,6 +2,8 @@
 
 # Video Editor for REDAXO 6
 
+> **Compatible with [fluid](https://github.com/KLXM/fluid)**, editing right on the website for REDAXO 6. The video editor works without fluid too. With [fluid plus](https://github.com/KLXM/fluid_plus) it is built in: web versions, posters and subtitles in the “Video” element, “Edit video” in media fields.
+
 Edit videos right in the media pool: **analyse**, **optimize for the web**, **trim**, pick a **poster** and write
 **subtitles** – with ffmpeg, as jobs in the background. The counterpart to the [Image Editor](https://github.com/KLXM/image_editor).
 
