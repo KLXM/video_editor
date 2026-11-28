@@ -3,13 +3,17 @@
 namespace Klxm\VideoEditor;
 
 use Redaxo\Core\Core;
+use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Language\Language;
+use Redaxo\Core\MediaManager\MediaManager;
 use Redaxo\Core\MediaPool\Media;
 
 use function array_key_last;
 use function count;
+use function file_get_contents;
 use function in_array;
+use function is_file;
 use function is_string;
 use function ksort;
 use function Redaxo\Core\View\escape;
@@ -27,6 +31,9 @@ use function strtolower;
  *         echo '<source src="' . $s['url'] . '" type="' . $s['type'] . '">';
  *     }
  *     VideoEditor::tracks('film.mov');                    // Untertitel und Kapitel
+ *     VideoEditor::trackUrl('film.de.srt');               // beliebige .vtt/.srt als WebVTT
+ *     VideoEditor::transcript('film.de.vtt');             // Text zum Video (Absätze)
+ *     VideoEditor::frameUrl('film.mov');                  // Standbild als Poster (ffmpeg)
  *
  * Wer prüfen will, ob das AddOn da ist: class_exists(\Klxm\VideoEditor\VideoEditor::class).
  */
@@ -125,6 +132,41 @@ final class VideoEditor
         }
 
         return $list;
+    }
+
+    /**
+     * Adresse einer Untertitel- oder Kapiteldatei (.vtt oder .srt) aus dem Medienpool als gesäubertes WebVTT – auch für
+     * Dateien, die nicht mit einem Video verknüpft sind (z. B. in einem Block gewählt). Null, wenn es die Datei nicht gibt.
+     */
+    public static function trackUrl(string $file): ?string
+    {
+        $media = '' !== $file ? Media::get($file) : null;
+
+        return null !== $media && in_array(strtolower($media->getExtension()), TrackApi::EXT, true) ? TrackApi::url($media) : null;
+    }
+
+    /**
+     * „Text zum Video“ aus einer Untertiteldatei: Absätze nach Pausen ab 2 s.
+     *
+     * @return list<string>
+     */
+    public static function transcript(string $trackFile): array
+    {
+        $media = '' !== $trackFile ? Media::get($trackFile) : null;
+        if (null === $media || !in_array(strtolower($media->getExtension()), TrackApi::EXT, true) || !is_file($path = Path::media($media->fileName))) {
+            return [];
+        }
+
+        return Subtitles::transcript(Subtitles::parse((string) file_get_contents($path)) ?? []);
+    }
+
+    /**
+     * Automatisches Vorschaubild (Standbild per ffmpeg, Media-Manager-Typ „video_editor_poster“) – für Videos ohne
+     * gewähltes Poster. Null ohne ffmpeg.
+     */
+    public static function frameUrl(string $file): ?string
+    {
+        return '' !== $file && null !== Media::get($file) && Ffmpeg::available() ? MediaManager::getUrl(PosterType::NAME, $file) : null;
     }
 
     /**

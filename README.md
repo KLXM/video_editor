@@ -197,6 +197,9 @@ foreach (VideoEditor::sources('film.mov') as $s) {  // in checking order, with a
 }
 VideoEditor::sources('film.mov', small: true);      // without 1080p and WebM, e.g. for background videos
 VideoEditor::tracks('film.mov');                    // subtitles/chapters: file, url (text/vtt), lang, kind, label
+VideoEditor::trackUrl('film.de.srt');               // any .vtt/.srt from the media pool as cleaned WebVTT
+VideoEditor::transcript('film.de.vtt');             // text of the video: paragraphs after pauses of 2 s or more
+VideoEditor::frameUrl('film.mov');                  // still frame via ffmpeg (media manager type video_editor_poster)
 VideoEditor::editUrl('film.mov');                   // edit in the media pool – null without permission
 VideoEditor::apiUrl();                              // API address with CSRF token for scripts (POST action=poster, file, time) – null without permission
 ```
@@ -210,10 +213,16 @@ To use the video editor only when it is installed, check
 
 ### fluid
 
-[fluid](https://github.com/KLXM/fluid) doesn't need the video editor but uses it when present: the “Video”
-block shows the poster picked here when no preview image is set, delivers the web versions and takes over the subtitles
-(including the “text of the video” transcript) when none are set in the block; the hero background video
-takes the smaller version, and the media field gets a “Edit video” button for videos.
+[fluid](https://github.com/KLXM/fluid) doesn't need the video editor but uses it when present. The “Video” block then
+gets:
+
+- the web versions, the smaller one for background videos;
+- as preview without an own image the poster picked here, otherwise a still frame;
+- subtitles and chapters as SRT too, cleaned, and the tracks linked here when none are set in the block;
+- the text of the video from the subtitles;
+- an “Edit video” button in the media field.
+
+Without the video editor fluid shows the original file, only a chosen preview image and WebVTT files as they are.
 
 ## Technology
 

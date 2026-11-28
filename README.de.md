@@ -200,6 +200,9 @@ foreach (VideoEditor::sources('film.mov') as $s) {  // in Prüf-Reihenfolge, mit
 }
 VideoEditor::sources('film.mov', small: true);      // ohne 1080p und WebM, z. B. für Hintergrundvideos
 VideoEditor::tracks('film.mov');                    // Untertitel/Kapitel: file, url (text/vtt), lang, kind, label
+VideoEditor::trackUrl('film.de.srt');               // beliebige .vtt/.srt aus dem Medienpool als gesäubertes WebVTT
+VideoEditor::transcript('film.de.vtt');             // Text zum Video: Absätze nach Pausen ab 2 s
+VideoEditor::frameUrl('film.mov');                  // Standbild per ffmpeg (Media-Manager-Typ video_editor_poster)
 VideoEditor::editUrl('film.mov');                   // Bearbeiten im Medienpool – null ohne Recht
 ```
 
@@ -212,10 +215,16 @@ Wer den Video-Editor nur nutzen will, wenn er installiert ist, prüft vorher
 
 ### fluid
 
-[fluid](https://github.com/KLXM/fluid) braucht den Video-Editor nicht, nutzt ihn aber, wenn er da ist: Der
-Block „Video“ zeigt ohne eigenes Vorschaubild das hier gewählte Poster, liefert die Web-Fassungen aus und übernimmt die
-Untertitel (samt Transkript „Text zum Video“), wenn im Block keine gewählt sind; das
-Hintergrundvideo im Hero nimmt die kleinere Fassung, und das Medienfeld bekommt bei Videos den Knopf „Video bearbeiten“.
+[fluid](https://github.com/KLXM/fluid) braucht den Video-Editor nicht, nutzt ihn aber, wenn er da ist. Der Block
+„Video“ bekommt dann:
+
+- die Web-Fassungen, im Hintergrundvideo die kleinere;
+- als Vorschaubild ohne eigenes Bild das hier gewählte Poster, sonst ein Standbild;
+- Untertitel und Kapitel auch als SRT, gesäubert, und die hier verknüpften Spuren, wenn im Block keine gewählt sind;
+- den Text zum Video aus den Untertiteln;
+- im Medienfeld den Knopf „Video bearbeiten“.
+
+Ohne Video-Editor zeigt fluid die Originaldatei, nur ein gewähltes Vorschaubild und WebVTT-Dateien, so wie sie sind.
 
 ## Technik
 

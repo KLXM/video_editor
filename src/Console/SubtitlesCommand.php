@@ -23,21 +23,21 @@ final class SubtitlesCommand extends AbstractCommand
 {
     public function __invoke(
         SymfonyStyle $io,
-        #[Argument(description: 'Dateiname des Videos im Medienpool')] string $file,
-        #[Argument(description: 'Pfad zur VTT- oder SRT-Datei')] string $source,
-        #[Option(description: 'Sprache, z. B. de')] string $lang = 'de',
-        #[Option(description: 'subtitles, captions oder chapters')] string $role = 'subtitles',
-        #[Option(description: 'Bezeichnung (sonst die Sprache)')] string $label = '',
+        #[Argument(description: 'File name of the video in the media pool')] string $file,
+        #[Argument(description: 'Path to the VTT or SRT file')] string $source,
+        #[Option(description: 'Language, e.g. de')] string $lang = 'de',
+        #[Option(description: 'subtitles, captions or chapters')] string $role = 'subtitles',
+        #[Option(description: 'Label (otherwise the language)')] string $label = '',
     ): int {
         $media = Media::get($file);
         if (null === $media || !VideoEditorAddon::isVideo($media)) {
-            $io->error('Kein Video im Medienpool: ' . $file);
+            $io->error('No video in the media pool: ' . $file);
 
             return Command::FAILURE;
         }
         $cues = is_file($source) ? Subtitles::parse((string) file_get_contents($source)) : null;
         if (null === $cues) {
-            $io->error('Keine lesbaren Untertitel: ' . $source);
+            $io->error('No readable subtitles: ' . $source);
 
             return Command::FAILURE;
         }

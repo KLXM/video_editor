@@ -184,6 +184,36 @@ final class Subtitles
         return $out;
     }
 
+    /**
+     * Fließtext aus Cues, etwa für „Text zum Video“: neuer Absatz nach Pausen ab 2 s.
+     *
+     * @param list<Cue> $cues
+     * @return list<string>
+     */
+    public static function transcript(array $cues): array
+    {
+        $paragraphs = [];
+        $current = '';
+        $last = null;
+        foreach ($cues as $cue) {
+            $text = (string) preg_replace('~\s+~u', ' ', self::plain($cue['text']));
+            if ('' === $text) {
+                continue;
+            }
+            if (null !== $last && $cue['start'] - $last >= 2000 && '' !== $current) {
+                $paragraphs[] = trim($current);
+                $current = '';
+            }
+            $current .= ' ' . $text;
+            $last = $cue['end'];
+        }
+        if ('' !== trim($current)) {
+            $paragraphs[] = trim($current);
+        }
+
+        return $paragraphs;
+    }
+
     /** Sichtbarer Text eines Cues (ohne Tags, Sprecher als „Name: “) */
     public static function plain(string $text): string
     {

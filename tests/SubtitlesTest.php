@@ -86,4 +86,16 @@ final class SubtitlesTest extends TestCase
         self::assertSame([4800, 5200], [$out[1]['start'], $out[1]['end']]);
         self::assertSame([5400, 8600], [$out[2]['start'], $out[2]['end']]);
     }
+
+    public function testTranscriptStartsNewParagraphAfterPause(): void
+    {
+        $cues = [
+            ['start' => 0, 'end' => 1000, 'text' => '<v Anna>Hallo', 'settings' => ''],
+            ['start' => 1200, 'end' => 2000, 'text' => 'zusammen.', 'settings' => ''],
+            ['start' => 5000, 'end' => 6000, 'text' => "Neuer\nAbsatz", 'settings' => ''],
+            ['start' => 6100, 'end' => 6500, 'text' => '<i></i>', 'settings' => ''],
+        ];
+
+        self::assertSame(['Anna: Hallo zusammen.', 'Neuer Absatz'], Subtitles::transcript($cues));
+    }
 }

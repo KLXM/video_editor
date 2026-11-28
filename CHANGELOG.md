@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0-beta.2 – 2026-11-28
+
+- **Für andere AddOns (z. B. fluid):** `VideoEditor::trackUrl()` liefert beliebige `.vtt`- und `.srt`-Dateien aus dem
+  Medienpool als gesäubertes WebVTT, auch wenn sie nicht mit einem Video verknüpft sind (zwischengespeichert).
+  `VideoEditor::transcript()` macht daraus den Text zum Video, `VideoEditor::frameUrl()` ein Standbild als Poster.
+- Media-Manager-Typ `video_editor_poster`: typisches Standbild per ffmpeg (bei ~10 % der Laufzeit, Abblenden
+  übersprungen), AVIF/WebP je nach Browser.
+- `Subtitles::transcript()`; Konsole `video:poster` auf Englisch.
+
 ## 1.0.0-beta.1 – 2026-11-18
 
 Neuentwicklung für REDAXO 6, mit Ideen aus dem AddOn ffmpeg für REDAXO 5.

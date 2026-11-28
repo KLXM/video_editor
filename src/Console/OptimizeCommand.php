@@ -27,13 +27,13 @@ final class OptimizeCommand extends AbstractCommand
 {
     public function __invoke(
         SymfonyStyle $io,
-        #[Argument(description: 'Dateiname im Medienpool')] string $file,
-        #[Argument(description: 'Vorlagen, mit Komma getrennt')] string $presets,
+        #[Argument(description: 'File name in the media pool')] string $file,
+        #[Argument(description: 'Presets, comma-separated')] string $presets,
         #[Option(description: 'Process the jobs right here instead of in the background')] bool $run = false,
     ): int {
         $media = Media::get($file);
         if (null === $media || !VideoEditorAddon::isVideo($media)) {
-            $io->error('Kein Video im Medienpool: ' . $file);
+            $io->error('No video in the media pool: ' . $file);
 
             return Command::FAILURE;
         }
@@ -41,7 +41,7 @@ final class OptimizeCommand extends AbstractCommand
         foreach (array_filter(array_map(trim(...), explode(',', $presets))) as $id) {
             $preset = Preset::tryFrom($id);
             if (null === $preset || !$preset->supports($media->getExtension())) {
-                $io->error('Unbekannte oder unpassende Vorlage: ' . $id . ' (' . implode(', ', array_map(static fn (Preset $p) => $p->value, Preset::cases())) . ')');
+                $io->error('Unknown or unsuitable preset: ' . $id . ' (' . implode(', ', array_map(static fn (Preset $p) => $p->value, Preset::cases())) . ')');
 
                 return Command::FAILURE;
             }

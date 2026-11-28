@@ -13,17 +13,17 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /** Standbild als Poster per Konsole */
-#[AsCommand(name: 'video:poster', description: 'Setzt ein Standbild des Videos als Poster (Zeit in Sekunden)')]
+#[AsCommand(name: 'video:poster', description: 'Sets a still frame of the video as poster (time in seconds)')]
 final class PosterCommand extends AbstractCommand
 {
     public function __invoke(
         SymfonyStyle $io,
-        #[Argument(description: 'Dateiname im Medienpool')] string $file,
-        #[Argument(description: 'Stelle in Sekunden, z. B. 4.6')] string $time,
+        #[Argument(description: 'File name in the media pool')] string $file,
+        #[Argument(description: 'Position in seconds, e.g. 4.6')] string $time,
     ): int {
         $media = Media::get($file);
         if (null === $media || !VideoEditorAddon::isVideo($media)) {
-            $io->error('Kein Video im Medienpool: ' . $file);
+            $io->error('No video in the media pool: ' . $file);
 
             return Command::FAILURE;
         }
