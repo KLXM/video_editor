@@ -51,19 +51,19 @@ use const PHP_BINARY;
 use const PHP_BINDIR;
 
 /**
- * Arbeitet die Aufträge ab – immer nur einer zur Zeit (Sperrdatei), damit der Server nicht überlastet wird.
+ * Processes the jobs – only one at a time (lock file), so the server is not overloaded.
  *
- * Gestartet wird er im Hintergrund über die Konsole (`video:work`), notfalls nach der Antwort des Requests; der
- * Cronjob `video_editor_work` holt liegengebliebene Aufträge nach.
+ * It is started in the background via the console (`video:work`), as a fallback after the request's response; the
+ * cronjob `video_editor_work` catches up on stalled jobs.
  */
 final class Worker
 {
     public const int TIMEOUT = 3600;
 
     /**
-     * Wartende Aufträge abarbeiten, höchstens $seconds lang.
+     * Process queued jobs, for at most $seconds.
      *
-     * @return int Anzahl der bearbeiteten Aufträge
+     * @return int number of processed jobs
      */
     public static function run(int $seconds = 3300): int
     {
@@ -88,7 +88,7 @@ final class Worker
         return $done;
     }
 
-    /** Worker im Hintergrund starten (Konsole); klappt das nicht, nach der Antwort dieses Requests arbeiten. */
+    /** Start the worker in the background (console); if that fails, work after this request's response. */
     public static function start(): void
     {
         if (self::spawn()) {
@@ -129,7 +129,7 @@ final class Worker
                 return;
             }
 
-            // Fortschritt über alle Schritte, gewichtet nach ihrer Dauer
+            // progress across all steps, weighted by their duration
             $total = max(0.1, array_sum(array_column($plan['steps'], 'duration')));
             $done = 0.0;
             $lastWrite = 0;
@@ -174,10 +174,10 @@ final class Worker
             }
             $stored = self::store($media, $plan['output'], (string) ($job['params']['mode'] ?? 'version'), $plan['label'], $plan['preset']);
             if (null !== $plan['segments']) {
-                // Untertitel mitschneiden
+                // cut subtitles along
                 Tracks::afterCut($media, $stored, $plan['segments']);
             } elseif ($stored !== $media->fileName) {
-                // neue Fassung (gleiche Länge): Spuren gelten auch für sie
+                // new version (same length): tracks apply to it too
                 foreach (Links::of($media->fileName, Links::TRACK) as $link) {
                     Links::add($stored, $link['file'], Links::TRACK, $link['label'], null, $link['lang'], $link['role']);
                 }
@@ -191,7 +191,7 @@ final class Worker
     }
 
     /**
-     * Was ist zu tun? Schritte für ffmpeg, Zieldatei (ihr Name wird zum Namen im Medienpool) und Bezeichnung.
+     * What is to be done? Steps for ffmpeg, target file (its name becomes the name in the media pool) and label.
      *
      * @param array<string, mixed> $job
      * @return array{steps: list<array{args: list<string>, duration: float}>, output: string, label: string, preset: ?Preset, segments: list<array{float, float}>|null}|null
@@ -223,7 +223,7 @@ final class Worker
             return [
                 'steps' => Cut::steps($ffmpeg, $input, $output, $segments, $exact, $audio, $tmpDir),
                 'output' => $output,
-                // Bezeichnung aus der Anfrage (Sprache des Benutzers), der Worker läuft auf der Konsole
+                // label from the request (user's language), the worker runs on the console
                 'label' => (string) ($params['label'] ?? Cut::label($segments)),
                 'preset' => null,
                 'segments' => $segments,
@@ -249,15 +249,15 @@ final class Worker
     }
 
     /**
-     * Ergebnis übernehmen: als neue Fassung (verknüpft) oder anstelle des Originals – ersetzen nur bei gleicher Endung.
+     * Take over the result: as a new version (linked) or in place of the original – replace only with the same extension.
      *
      * @throws UserMessageException
-     * @return string Dateiname im Medienpool
+     * @return string file name in the media pool
      */
     private static function store(Media $source, string $output, string $mode, string $label, ?Preset $preset): string
     {
         if ('replace' === $mode && strtolower(pathinfo($output, PATHINFO_EXTENSION)) === strtolower($source->getExtension())) {
-            // Datei mit dem Namen des Originals, damit MediaHandler::edit sie annimmt (gleiche Endung)
+            // file with the original's name so MediaHandler::edit accepts it (same extension)
             $target = dirname($output) . '/' . $source->fileName;
             File::move($output, $target);
             MediaHandler::edit($source->fileName, Language::getStartId(), ['file' => new SymfonyFile($target)]);
@@ -277,7 +277,7 @@ final class Worker
         return $media->fileName;
     }
 
-    /** Hintergrund-Prozess über die Konsole von REDAXO */
+    /** Background process via the REDAXO console */
     private static function spawn(): bool
     {
         if (!function_exists('exec')) {
@@ -288,14 +288,14 @@ final class Worker
         if (null === $php || !is_file($console)) {
             return false;
         }
-        // feste Bestandteile, alle maskiert – keine Eingaben von außen
+        // fixed parts, all escaped – no external input
         $command = 'nohup ' . escapeshellarg($php) . ' ' . escapeshellarg($console) . ' video:work > /dev/null 2>&1 &';
         @exec($command, $out, $code);
 
         return 0 === $code;
     }
 
-    /** PHP für die Kommandozeile – unter PHP-FPM ist PHP_BINARY der FPM-Prozess */
+    /** PHP for the command line – under PHP-FPM, PHP_BINARY is the FPM process */
     public static function phpCli(): ?string
     {
         $configured = Ffmpeg::setting('php_cli', 'PHP_CLI');
@@ -319,7 +319,7 @@ final class Worker
         return max(60, (int) VideoEditorAddon::instance()->getConfig('timeout', self::TIMEOUT));
     }
 
-    /** Aussagekräftige letzte Zeile aus der Fehlerausgabe von ffmpeg */
+    /** Meaningful last line from ffmpeg's error output */
     private static function lastError(string $err): string
     {
         $lines = array_filter(array_map('trim', explode("\n", $err)));

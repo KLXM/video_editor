@@ -19,8 +19,8 @@ use function strtolower;
 use function unpack;
 
 /**
- * Was steckt im Video? Auflösung, Codecs, Dauer, Datenrate, ob es fürs Web vorbereitet ist (faststart) – dazu eine
- * Bewertung (0–100) und Empfehlungen mit passender Vorlage.
+ * What is in the video? Resolution, codecs, duration, bitrate, whether it is prepared for the web (faststart) – plus a
+ * rating (0–100) and recommendations with a matching preset.
  */
 final readonly class Analysis
 {
@@ -32,7 +32,7 @@ final readonly class Analysis
         public ?string $videoCodec,
         public ?string $audioCodec,
         public float $fps,
-        /** Bit pro Sekunde, gesamt */
+        /** Bits per second, total */
         public int $bitrate,
         public int $size,
         public ?bool $faststart,
@@ -85,7 +85,7 @@ final readonly class Analysis
         return $analysis->rated($ext);
     }
 
-    /** Bewertung und Empfehlungen */
+    /** Rating and recommendations */
     private function rated(string $ext): self
     {
         $score = 100;
@@ -100,10 +100,10 @@ final readonly class Analysis
         } elseif (!in_array($this->videoCodec, ['h264', 'vp9', 'av1', 'hevc', 'vp8'], true)) {
             $hint('codec', Preset::Web1080, 35);
         } elseif ('hevc' === $this->videoCodec) {
-            // H.265 spielen nicht alle Browser ab
+            // not all browsers play H.265
             $hint('hevc', Preset::Web1080, 25);
         }
-        // Hochformat (Smartphone): die lange bzw. kurze Seite zählt, nicht die Höhe – sonst gilt 1080 × 1920 als zu groß
+        // portrait (smartphone): the long or short side counts, not the height – otherwise 1080 × 1920 counts as too large
         $long = max($this->width, $this->height);
         $short = min($this->width, $this->height);
         if ($long > Preset::longSide(1080)) {
@@ -143,7 +143,7 @@ final readonly class Analysis
         ];
     }
 
-    /** Steht der „moov“-Block vor den Daten („mdat“)? Dann kann der Browser sofort abspielen. */
+    /** Is the "moov" box before the data ("mdat")? Then the browser can play immediately. */
     private static function moovFirst(string $file): ?bool
     {
         $handle = @fopen($file, 'r');

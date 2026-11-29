@@ -40,10 +40,10 @@ use const SIGKILL;
 use const SIGTERM;
 
 /**
- * ffmpeg und ffprobe aufrufen – immer mit einer Liste von Argumenten über proc_open, nie über eine Shell.
+ * Call ffmpeg and ffprobe – always with a list of arguments via proc_open, never via a shell.
  *
- * Die Programme werden gesucht: eingestellter Pfad (Einstellungen), PATH, übliche Orte. Das Ergebnis wird einen Tag
- * zwischengespeichert.
+ * The programs are looked up: configured path (settings), PATH, common locations. The result is cached
+ * for a day.
  */
 final class Ffmpeg
 {
@@ -52,7 +52,7 @@ final class Ffmpeg
     /** @var array<string, ?string> */
     private static array $binaries = [];
 
-    /** Einstellung: Konfiguration des AddOns, sonst Umgebungsvariable (z. B. FFMPEG_BIN in .env – wie bei fluid). */
+    /** Setting: add-on configuration, otherwise environment variable (e.g. FFMPEG_BIN in .env – as with fluid). */
     public static function setting(string $config, string $env): string
     {
         $value = trim((string) VideoEditorAddon::instance()->getConfig($config, ''));
@@ -64,7 +64,7 @@ final class Ffmpeg
         return $value;
     }
 
-    /** Pfad zu ffmpeg bzw. ffprobe – null, wenn nicht vorhanden */
+    /** Path to ffmpeg or ffprobe – null if not available */
     public static function binary(string $tool = 'ffmpeg'): ?string
     {
         if (array_key_exists($tool, self::$binaries)) {
@@ -101,7 +101,7 @@ final class Ffmpeg
         return null !== self::binary('ffmpeg') && null !== self::binary('ffprobe');
     }
 
-    /** Versionsnummer von ffmpeg, z. B. „4.4.2“ */
+    /** Version number of ffmpeg, e.g. "4.4.2" */
     public static function version(): ?string
     {
         $bin = self::binary();
@@ -113,7 +113,7 @@ final class Ffmpeg
         return 1 === preg_match('/version\s+n?([0-9][^\s]*)/', $out, $m) ? $m[1] : null;
     }
 
-    /** Programme nach dem Zwischenspeicher neu suchen (z. B. nach dem Ändern der Einstellungen) */
+    /** Look up the programs again after the cache (e.g. after changing the settings) */
     public static function forget(): void
     {
         self::$binaries = [];
@@ -121,7 +121,7 @@ final class Ffmpeg
     }
 
     /**
-     * Daten von ffprobe (format und streams) – null, wenn die Datei nicht lesbar ist.
+     * Data from ffprobe (format and streams) – null if the file is not readable.
      *
      * @return array<string, mixed>|null
      */
@@ -138,11 +138,11 @@ final class Ffmpeg
     }
 
     /**
-     * Programm ausführen und warten.
+     * Run a program and wait.
      *
-     * @param list<string> $args Programm und Argumente (keine Shell)
-     * @param Closure(string): void|null $onLine wird für jede Zeile der Standardausgabe aufgerufen (z. B. -progress pipe:1)
-     * @param Closure(): bool|null $cancel liefert true, wenn abgebrochen werden soll (wird etwa jede Sekunde gefragt)
+     * @param list<string> $args program and arguments (no shell)
+     * @param Closure(string): void|null $onLine called for each line of standard output (e.g. -progress pipe:1)
+     * @param Closure(): bool|null $cancel returns true if it should be cancelled (asked about once per second)
      * @return array{code: int, out: string, err: string, timeout: bool, canceled: bool}
      */
     public static function run(array $args, int $timeout, ?Closure $onLine = null, ?Closure $cancel = null): array
@@ -176,7 +176,7 @@ final class Ffmpeg
                             }
                         }
                     } else {
-                        // nur das Ende behalten – ffmpeg schreibt viel auf stderr
+                        // keep only the end – ffmpeg writes a lot to stderr
                         $result['err'] = substr($result['err'] . $chunk, -20_000);
                     }
                 }
@@ -231,7 +231,7 @@ final class Ffmpeg
             $list[] = $dir . DIRECTORY_SEPARATOR . $tool;
         }
 
-        // nicht vorab mit is_executable() filtern: unter open_basedir liefert das oft false – der Aufruf entscheidet
+        // do not pre-filter with is_executable(): under open_basedir it often returns false – the call decides
         return array_values(array_unique($list));
     }
 }

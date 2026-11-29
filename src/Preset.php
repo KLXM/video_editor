@@ -8,7 +8,7 @@ use function in_array;
 use function strtolower;
 
 /**
- * Feste Vorlagen für ffmpeg – keine frei eingegebenen Befehle. Alle laufen auch mit ffmpeg 4.4.
+ * Fixed presets for ffmpeg – no freely entered commands. All also run with ffmpeg 4.4.
  */
 enum Preset: string
 {
@@ -31,7 +31,7 @@ enum Preset: string
         return I18n::msg('video_editor_preset_' . $this->value . '_text');
     }
 
-    /** Dateiendung des Ergebnisses; null = wie die Quelle */
+    /** File extension of the result; null = same as the source */
     public function extension(): ?string
     {
         return match ($this) {
@@ -41,7 +41,7 @@ enum Preset: string
         };
     }
 
-    /** Höhe in Pixeln bei den Web-Fassungen (MP4), sonst null */
+    /** Height in pixels for the web versions (MP4), otherwise null */
     public function height(): ?int
     {
         return match ($this) {
@@ -52,7 +52,7 @@ enum Preset: string
         };
     }
 
-    /** Für diese Quelle verwendbar? (Faststart nur für MP4-Container) */
+    /** Usable for this source? (faststart only for MP4 containers) */
     public function supports(string $sourceExtension): bool
     {
         return match ($this) {
@@ -62,17 +62,17 @@ enum Preset: string
         };
     }
 
-    /** Ergebnis wird neu kodiert (dauert) oder nur umgepackt (schnell)? */
+    /** Is the result re-encoded (takes time) or only remuxed (fast)? */
     public function reencodes(): bool
     {
         return !in_array($this, [self::Faststart, self::Mute], true);
     }
 
     /**
-     * Skalierungsfilter für „<höhe>p“: Das Video passt danach in ein Quadrat mit der langen Seite eines 16:9-Bildes
-     * dieser Höhe (1080 → 1920). Querformat wird höchstens 1920 × 1080, Hochformat höchstens 1080 × 1920 – bisher
-     * wurde Hochformat über die Höhe begrenzt und schrumpfte auf 607 × 1080. Kleinere Videos bleiben unverändert
-     * („min(iw, …)“), force_divisible_by=2 hält die Maße gerade (libx264/4:2:0).
+     * Scale filter for "<height>p": afterwards the video fits into a square with the long side of a 16:9 image
+     * of this height (1080 → 1920). Landscape becomes at most 1920 × 1080, portrait at most 1080 × 1920 – previously
+     * portrait was limited by height and shrank to 607 × 1080. Smaller videos stay unchanged
+     * ("min(iw, …)"), force_divisible_by=2 keeps the dimensions even (libx264/4:2:0).
      */
     public static function scale(int $height): string
     {
@@ -81,14 +81,14 @@ enum Preset: string
         return "scale='min(iw," . $long . ")':'min(ih," . $long . ")':force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos";
     }
 
-    /** Lange Seite eines 16:9-Bildes mit dieser Höhe, gerade (1080 → 1920, 480 → 854) */
+    /** Long side of a 16:9 image with this height, even (1080 → 1920, 480 → 854) */
     public static function longSide(int $height): int
     {
         return (int) (2 * round($height * 16 / 9 / 2));
     }
 
     /**
-     * Argumente zwischen Eingabe und Ausgabe.
+     * Arguments between input and output.
      *
      * @return list<string>
      */

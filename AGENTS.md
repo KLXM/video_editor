@@ -23,8 +23,8 @@ fluid_plus – hier kein Code für fluid. Andere AddOns (tiptap, fluid_plus) pr�
 - Anmeldung nur über Attribut-Klassen des Cores; eigene Attribute tragen den AddOn-Namen.
 - Texte nur über `lang/de_de.lang` und `lang/en_gb.lang` (beide pflegen). Oberfläche und Auftragsmeldungen in der
   Sprache der Redaktion, Besuchertexte (Player, Untertitel) in der Sprache der Seite, **Konsole englisch**.
-- Code-Kommentare sind hier bisher deutsch; Commit-Texte englisch; `CHANGELOG.md` und `README.de.md` deutsch,
-  `README.md` englisch (beide README gleich halten).
+- Code-Kommentare und Commit-Texte englisch; `CHANGELOG.md` und Doku (`README.de.md`) deutsch, `README.md`
+  englisch (beide README gleich halten).
 - ffmpeg nie über eine Shell aufrufen, alle Eingaben prüfen; lange Arbeit nur als Auftrag (`Jobs`), nie im Request.
 - Backend nur mit Komponenten und Styles des Cores; Medien bleiben im Medienpool (Ausnahme von „Redaktion auf der
   Website“).

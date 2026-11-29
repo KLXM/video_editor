@@ -1,4 +1,4 @@
-/* Video-Editor – Panel in der Medien-Detailansicht und Dialoge. Farben aus den Tokens des Cores (hell/dunkel). */
+/* Video editor – panel in the media detail view and dialogs. Colours from the core's tokens (light/dark). */
 
 .ve-panel {
     display: grid;
@@ -43,7 +43,7 @@
     color: var(--rex-color-text-muted);
 }
 
-/* Bewertung */
+/* Rating */
 .ve-score {
     display: flex;
     align-items: center;
@@ -132,7 +132,7 @@
     }
 }
 
-/* Aufträge */
+/* Jobs */
 .ve-job-list,
 .ve-version-list {
     display: grid;
@@ -202,7 +202,7 @@
     }
 }
 
-/* Dialoge */
+/* Dialogs */
 .ve-dialog {
     inline-size: min(680px, 100vw - 32px);
 }
@@ -276,7 +276,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* Vorschau im Panel */
+/* Preview in the panel */
 .ve-panel .ve-preview {
     display: block;
     inline-size: 100%;
@@ -287,7 +287,7 @@
     object-fit: contain;
 }
 
-/* Schnitt-Editor */
+/* Cut editor */
 .ve-dialog--wide {
     inline-size: min(1040px, 100vw - 32px);
 }
@@ -488,7 +488,7 @@
     }
 }
 
-/* schnell: Schlüsselbilder und was davor mitkommt */
+/* fast: keyframes and what comes along before them */
 .ve-cut-ticks {
     position: absolute;
     inset: auto 0 0;
@@ -520,7 +520,7 @@
     font-size: 0.875em;
 }
 
-/* lange Dialoge: nur der Inhalt scrollt, Kopf und Knöpfe bleiben sichtbar */
+/* long dialogs: only the content scrolls, header and buttons stay visible */
 .ve-dialog .rex-dialog-inner {
     display: flex;
     flex-direction: column;
@@ -532,7 +532,7 @@
     overflow: auto;
 }
 
-/* Beschriftungen in Dialogen: nur die Namen fett, Erklärungen normal */
+/* labels in dialogs: only the names bold, explanations normal */
 .ve-dialog .ve-mode label,
 .ve-dialog .ve-preset {
     font-weight: 400;
@@ -543,7 +543,7 @@
     font-weight: 400;
 }
 
-/* Untertitel im Panel */
+/* Subtitles in the panel */
 .ve-tracks {
     margin-block: 12px;
 
@@ -575,7 +575,7 @@
     }
 }
 
-/* Untertitel-Editor */
+/* Subtitle editor */
 .ve-track-layout {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -714,7 +714,7 @@
     display: none;
 }
 
-/* Medienliste: offene Aufträge */
+/* Media list: open jobs */
 .ve-queue {
     margin: 8px 0;
     color: var(--rex-color-text-muted);

@@ -20,11 +20,11 @@ use Redaxo\Core\Translation\I18n;
 use Symfony\Component\HttpFoundation\File\File as SymfonyFile;
 
 /**
- * Wer darf was? Ansehen darf jeder mit Zugriff auf die Medienkategorie, bearbeiten nur mit video_editor[], das
- * Original ersetzen nur zusätzlich mit video_editor[replace] (Admins immer).
+ * Who may do what? Anyone with access to the media category may view, editing only with video_editor[], replacing
+ * the original only additionally with video_editor[replace] (admins always).
  *
- * Testdaten (zwei Medienkategorien mit je einem kurzen Video, drei Rollen, vier Benutzer) tragen „ve-test“ im Namen
- * und werden nach den Tests entfernt.
+ * Test data (two media categories with one short video each, three roles, four users) carry "ve-test" in the name
+ * and are removed after the tests.
  *
  * @internal
  */
@@ -34,7 +34,7 @@ final class PermissionTest extends TestCase
     private static int $categoryB;
     private static string $videoA;
     private static string $videoB;
-    /** @var array<string, int> Benutzer-IDs: viewer, editor, replacer, admin */
+    /** @var array<string, int> user IDs: viewer, editor, replacer, admin */
     private static array $users = [];
     /** @var list<int> */
     private static array $roles = [];
@@ -50,7 +50,7 @@ final class PermissionTest extends TestCase
         self::$videoA = self::video('ve-test-a', self::$categoryA);
         self::$videoB = self::video('ve-test-b', self::$categoryB);
 
-        // alle Rollen nur mit Zugriff auf Kategorie A
+        // all roles only with access to category A
         $viewer = self::role('ve-test ansehen', '', '');
         $editor = self::role('ve-test bearbeiten', '|video_editor[]|', '');
         $replacer = self::role('ve-test ersetzen', '|video_editor[]|', '|video_editor[replace]|');
@@ -152,7 +152,7 @@ final class PermissionTest extends TestCase
         self::assertSame([], Jobs::forFile(self::$videoA));
     }
 
-    /** Die Warteschlange zählt alle offenen Aufträge, nennt aber nur Dateien aus erlaubten Kategorien */
+    /** The queue counts all open jobs but only names files from permitted categories */
     public function testQueueHidesForeignFiles(): void
     {
         $admin = self::account('admin');
@@ -173,7 +173,7 @@ final class PermissionTest extends TestCase
 
     public function testEditorPassesPermissionCheck(): void
     {
-        // unbekannter Auftrag: die Rechteprüfung ist bestanden, es scheitert erst an der Auftragsnummer
+        // unknown job: the permission check passes, it only fails on the job number
         $data = self::call('editor', 'cancel', self::$videoA, ['job' => '999999999']);
 
         self::assertFalse($data['ok']);
@@ -188,7 +188,7 @@ final class PermissionTest extends TestCase
         }
     }
 
-    /** Auch das Bearbeitungsrecht öffnet keine fremde Medienkategorie */
+    /** Even the edit permission does not open a foreign media category */
     #[DataProvider('logins')]
     public function testForeignCategoryIsDeniedToNonAdmins(string $user): void
     {
@@ -223,7 +223,7 @@ final class PermissionTest extends TestCase
         return User::require(self::$users[$key]);
     }
 
-    /** Kurzes Testvideo (1 s) über ffmpeg erzeugen und in den Medienpool legen */
+    /** Create a short test video (1 s) via ffmpeg and put it into the media pool */
     private static function video(string $name, int $categoryId): string
     {
         $dir = Path::addonCache('video_editor', 've-test');

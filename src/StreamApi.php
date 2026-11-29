@@ -19,8 +19,8 @@ use function session_write_close;
 use const PHP_SESSION_ACTIVE;
 
 /**
- * Video für den Editor ausliefern (GET, nur im Backend): mit Range-Anfragen, damit der Browser springen kann – auch
- * wenn der Webserver /media ohne Range ausliefert. Nur lesend, daher ohne CSRF-Token.
+ * Deliver the video for the editor (GET, backend only): with range requests so the browser can seek – even
+ * if the web server delivers /media without range support. Read-only, hence without CSRF token.
  */
 #[AsApiFunction('video_editor_stream')]
 final class StreamApi extends ApiFunction
@@ -38,8 +38,8 @@ final class StreamApi extends ApiFunction
             Response::sendContent('', 'text/plain');
             exit;
         }
-        // Session sofort freigeben: sonst wartet jede weitere Anfrage (jeder Sprung im Video ist eine Range-Anfrage)
-        // auf das Ende der vorigen – beim Ziehen im Schnitt-Editor hinkt das Bild dann hinterher
+        // release the session immediately: otherwise every further request (each seek in the video is a range request)
+        // waits for the previous one to finish – when dragging in the cut editor the picture then lags behind
         if (PHP_SESSION_ACTIVE === session_status()) {
             session_write_close();
         }

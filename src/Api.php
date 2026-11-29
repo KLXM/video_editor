@@ -34,21 +34,21 @@ use function json_decode;
 use function strtolower;
 
 /**
- * Video-Editor im Medienpool (POST, mit CSRF-Token): ?rex-api-call=video_editor.
+ * Video editor in the media pool (POST, with CSRF token): ?rex-api-call=video_editor.
  *
- *  - action=info      Analyse, Vorlagen, Aufträge, Fassungen und Poster eines Videos
- *  - action=optimize  Auftrag anlegen (preset, mode version|replace)
- *  - action=poster    Standbild an der Stelle `time` (Sekunden) als Poster
- *  - action=cut       Schneiden: `segments` (JSON [[start, ende], …] in Sekunden, die bleiben), `exact` 0|1, mode
- *  - action=frames    Vorschaubilder für die Zeitleiste
- *  - action=track     Einträge einer Spur (track)
- *  - action=track_parse   VTT/SRT-Inhalt (content) einlesen und säubern – zum Übernehmen in den Editor
- *  - action=track_save    Spur speichern (track leer = neu, lang, role, label, cues JSON in ms)
- *  - action=track_delete  Spur lösen (und löschen, wenn sonst nicht verwendet)
- *  - action=cancel    Auftrag abbrechen (job)
- *  - action=retry     Auftrag erneut versuchen (job)
- *  - action=jobs      nur die Aufträge (zum Nachfragen des Fortschritts)
- *  - action=queue     Warteschlange für die Medienliste (ohne file)
+ *  - action=info      analysis, presets, jobs, versions and poster of a video
+ *  - action=optimize  create a job (preset, mode version|replace)
+ *  - action=poster    still frame at position `time` (seconds) as poster
+ *  - action=cut       cut: `segments` (JSON [[start, end], …] in seconds that are kept), `exact` 0|1, mode
+ *  - action=frames    thumbnails for the timeline
+ *  - action=track     cues of a track (track)
+ *  - action=track_parse   read and clean VTT/SRT content (content) – for loading into the editor
+ *  - action=track_save    save a track (track empty = new, lang, role, label, cues JSON in ms)
+ *  - action=track_delete  detach a track (and delete it if not used elsewhere)
+ *  - action=cancel    cancel a job (job)
+ *  - action=retry     retry a job (job)
+ *  - action=jobs      only the jobs (for polling progress)
+ *  - action=queue     queue for the media list (without file)
  */
 #[AsApiFunction('video_editor')]
 final class Api extends ApiFunction
@@ -65,7 +65,7 @@ final class Api extends ApiFunction
     }
 
     /**
-     * Anfrage (POST-Parameter) für einen Benutzer auswerten – ohne Ausgabe, damit sie sich testen lässt.
+     * Evaluate a request (POST parameters) for a user – without output, so it can be tested.
      *
      * @return array<string, mixed>
      */
@@ -77,7 +77,7 @@ final class Api extends ApiFunction
             }
             $media = self::media($user);
             $action = Request::post('action', 'string', 'info');
-            // nur ansehen ist ohne Bearbeitungsrecht erlaubt
+            // viewing only is allowed without edit permission
             if (!in_array($action, ['info', 'jobs', 'track'], true) && !VideoEditorAddon::allowed($user)) {
                 throw new UserMessageException(I18n::msg('video_editor_no_permission'));
             }
@@ -118,7 +118,7 @@ final class Api extends ApiFunction
     }
 
     /**
-     * Rechte: video_editor[] und Medienpool-Recht für die Kategorie des Videos.
+     * Permissions: video_editor[] and media pool permission for the video's category.
      *
      * @throws UserMessageException
      */
@@ -149,7 +149,7 @@ final class Api extends ApiFunction
             'version' => Ffmpeg::version(),
             'file' => $media->fileName,
             'url' => VideoEditor::versioned($media),
-            // für Editor und Vorschau: mit Range-Anfragen, damit der Browser springen kann
+            // for editor and preview: with range requests so the browser can seek
             'stream' => StreamApi::url($media),
             'extension' => $media->getExtension(),
             'size' => Formatter::bytes($media->size),
@@ -185,7 +185,7 @@ final class Api extends ApiFunction
         if (!Ffmpeg::available()) {
             throw new UserMessageException(I18n::msg('video_editor_no_ffmpeg'));
         }
-        // mehrere Vorlagen auf einmal: je Vorlage ein Auftrag, sie laufen nacheinander
+        // several presets at once: one job per preset, they run one after another
         $ids = array_values(array_unique(array_filter(explode(',', Request::post('presets', 'string', Request::post('preset', 'string', ''))))));
         $presets = array_map(static fn (string $id) => Preset::tryFrom($id), $ids);
         if ([] === $presets || in_array(null, $presets, true)) {
@@ -230,7 +230,7 @@ final class Api extends ApiFunction
         if ('replace' === $mode && Cut::extension($media->getExtension(), $exact) !== strtolower($media->getExtension())) {
             throw new UserMessageException(I18n::msg('video_editor_cut_replace_extension'));
         }
-        // Länge wie sie wirklich wird: schnell beginnt jeder Abschnitt am Schlüsselbild davor
+        // length as it will really be: fast makes each segment start at the keyframe before
         $label = Cut::label($exact ? $segments : Cut::snap($segments, Cut::keyframes(Path::media($media->fileName))));
         Jobs::add($media->fileName, 'cut', ['segments' => $segments, 'exact' => $exact, 'mode' => $mode, 'label' => $label], $user);
         Worker::start();
@@ -303,7 +303,7 @@ final class Api extends ApiFunction
     }
 
     /**
-     * Offene Aufträge: Zusammenfassung und Zustand je Datei – Dateien nur aus Kategorien, die der Benutzer sehen darf.
+     * Open jobs: summary and state per file – files only from categories the user may see.
      *
      * @return array{summary: string, files: array<string, string>}
      */
@@ -323,7 +323,7 @@ final class Api extends ApiFunction
             }
             $media = Media::get($job['filename']);
             if (null !== $media && VideoEditorAddon::mayView($user, $media)) {
-                // laufend schlägt wartend
+                // running beats queued
                 $files[$job['filename']] ??= $state;
             }
         }

@@ -1,8 +1,8 @@
 /**
- * Video-Editor – Panel in der Medien-Detailansicht (section[data-video-editor]): Analyse, Optimieren, Poster, Aufträge.
+ * Video editor – panel in the media detail view (section[data-video-editor]): analysis, optimise, poster, jobs.
  *
- * Läuft auch in Inhalten, die das Overlay des Cores nachlädt (rex:ready). Keine Inline-Styles und -Handler (CSP),
- * Dialoge mit der Dialog-Komponente des Cores.
+ * Also runs in content that the core's overlay loads later (rex:ready). No inline styles or handlers (CSP),
+ * dialogs with the core's dialog component.
  */
 (() => {
     'use strict';
@@ -33,9 +33,9 @@
         const sec = String(s % 60).padStart(2, '0');
         return h ? h + ':' + String(m).padStart(2, '0') + ':' + sec : m + ':' + sec;
     };
-    // genaue Zeit mit Zehntelsekunden, z. B. 1:05.3
+    // exact time with tenths of a second, e.g. 1:05.3
     const clock = (s) => {
-        // auf Millisekunden runden: 4.6 kommt als 4.5999… an
+        // round to milliseconds: 4.6 arrives as 4.5999…
         const ms = Math.max(0, Math.round(s * 1000));
         return time(Math.floor(ms / 1000)) + '.' + Math.floor((ms % 1000) / 100);
     };
@@ -69,9 +69,9 @@
 
         const alertBox = (variant, text) => el('div', { class: 'rex-alert', 'data-variant': variant, role: 'alert' }, text);
 
-        // ------------------------------------------------------------------------------------------ Darstellung
+        // ------------------------------------------------------------------------------------------ Rendering
 
-        // Vorschau: immer dasselbe Element, damit das Neuzeichnen (Auftrags-Abfrage) die Wiedergabe nicht unterbricht
+        // preview: always the same element so re-rendering (job polling) does not interrupt playback
         let preview = null;
 
         const render = () => {
@@ -84,7 +84,7 @@
             } else {
                 preview.removeAttribute('poster');
             }
-            // Untertitel in der Vorschau (zum Einschalten im Player)
+            // subtitles in the preview (to switch on in the player)
             const trackKey = data.tracks.map((tr) => tr.url).join('|');
             if (preview.dataset.tracks !== trackKey) {
                 preview.dataset.tracks = trackKey;
@@ -119,7 +119,7 @@
                     : el('p', { class: 've-ok' }, icon('rex-icon-active-true'), ' ' + t.hints_none));
             }
 
-            // ohne Bearbeitungsrecht nur ansehen
+            // without edit permission view only
             if (data.canEdit) parts.push(el('div', { class: 've-actions' },
                 el('button', { type: 'button', class: 'rex-button', 'data-variant': 'primary', 'data-ve-open': 'optimize' }, icon('fa-solid fa-wand-magic-sparkles'), ' ' + t.optimize),
                 el('button', { type: 'button', class: 'rex-button', 'data-ve-open': 'cut' }, icon('fa-solid fa-scissors'), ' ' + t.cut),
@@ -130,7 +130,7 @@
                 parts.push(el('a', { class: 've-poster', href: data.poster.url },
                     el('img', { src: data.poster.thumb, alt: '' }), el('span', { text: t.poster_current })));
             }
-            // Untertitel und Kapitel
+            // subtitles and chapters
             parts.push(el('div', { class: 've-tracks' },
                 el('h4', { text: t.tracks }),
                 data.tracks.length
@@ -200,7 +200,7 @@
                     && json.jobs.some((n) => n.id === j.id && n.status === 'done'));
                 data.jobs = json.jobs;
                 data.versions = json.versions;
-                // ersetztes Original: Analyse neu laden
+                // replaced original: reload the analysis
                 if (finished) {
                     load();
                     return;
@@ -220,7 +220,7 @@
             }
         };
 
-        // ------------------------------------------------------------------------------------------ Dialoge
+        // ------------------------------------------------------------------------------------------ Dialogs
 
         const dialog = (title, body, footer, wide = false) => {
             const close = el('button', { type: 'button', class: 'rex-dialog-close', 'aria-label': t.close }, icon('fa-solid fa-xmark'));
@@ -241,7 +241,7 @@
         const openOptimize = (preselect) => {
             const presets = data.presets;
             const chosen = preselect || presets.find((p) => p.recommended)?.id || presets[0].id;
-            // schon als Fassung vorhanden – lässt sich trotzdem neu erzeugen
+            // already exists as a version – can still be created again
             const existing = new Set((data.versions || []).map((v) => v.preset).filter(Boolean));
             const list = el('fieldset', { class: 've-presets' }, el('legend', { class: 'rex-u-visually-hidden', text: t.optimize_title }),
                 presets.map((p) => el('label', { class: 've-preset' },
@@ -256,7 +256,7 @@
                 )));
             const mode = el('fieldset', { class: 've-mode' }, el('legend', { text: t.mode }),
                 el('label', {}, el('input', { type: 'radio', name: 've-mode', value: 'version', checked: true }), ' ' + t.mode_version),
-                // Original ersetzen nur mit eigenem Recht und nur mit einer Vorlage
+                // replace the original only with its own permission and only with one preset
                 data.canReplace ? el('label', {}, el('input', { type: 'radio', name: 've-mode', value: 'replace' }), ' ' + t.mode_replace,
                     el('small', { class: 've-muted', text: ' (' + t.mode_replace_note + ')' })) : null,
             );
@@ -340,7 +340,7 @@
             });
         };
 
-        // ------------------------------------------------------------------------------------------ Schneiden
+        // ------------------------------------------------------------------------------------------ Cutting
 
         const openCut = () => {
             const duration = data.analysis?.duration || 0;
@@ -352,7 +352,7 @@
             let previewing = false;
             let keyframes = [];
             const isExact = () => method.querySelector('input:checked').value === '1';
-            // schnell: Abschnitte beginnen am Schlüsselbild davor (wie auf dem Server), Überlappungen verschmelzen
+            // fast: segments start at the keyframe before (as on the server), overlaps merge
             const effective = () => {
                 if (isExact() || !keyframes.length) return segs.map((s) => [...s]);
                 const out = [];
@@ -421,7 +421,7 @@
             const syncMode = () => {
                 const replace = mode.querySelector('input[value="replace"]');
                 if (!replace) return;
-                // genau kodiert neu – nur MP4/MOV/WebM bleiben im eigenen Format
+                // exact re-encodes – only MP4/MOV/WebM keep their own format
                 const exact = method.querySelector('input:checked').value === '1';
                 replace.disabled = exact && !['mp4', 'm4v', 'mov', 'webm'].includes(ext);
                 if (replace.disabled && replace.checked) mode.querySelector('input[value="version"]').checked = true;
@@ -437,9 +437,9 @@
                 const r = timeline.getBoundingClientRect();
                 return Math.max(0, Math.min(duration, ((clientX - r.left) / r.width) * duration));
             };
-            // Springen beim Ziehen: immer nur ein Sprung gleichzeitig, danach gleich zum zuletzt gewünschten Ziel –
-            // sonst stauen sich die Sprünge (jeder ist eine Range-Anfrage an den Stream), und das Bild hinkt der
-            // roten Linie hinterher. Während des Ziehens schnell (fastSeek, wo vorhanden), beim Loslassen bildgenau.
+            // seeking while dragging: only one seek at a time, then straight to the most recently requested target –
+            // otherwise seeks pile up (each is a range request to the stream) and the picture lags behind the
+            // red line. Fast while dragging (fastSeek where available), frame-accurate on release.
             let pendingSeek = null;
             let seekBusy = false;
             let seekFast = false;
@@ -465,7 +465,7 @@
                 draw();
                 if (!seekBusy) applySeek();
             };
-            // aktuelle Stelle – auch wenn ein Sprung noch aussteht
+            // current position – even if a seek is still pending
             const position = () => (pendingSeek !== null ? pendingSeek : (video.currentTime || 0));
             const remember = () => {
                 history.push(JSON.stringify(segs));
@@ -483,7 +483,7 @@
 
             const render = () => {
                 const nodes = [];
-                // entfernte Bereiche abgedunkelt
+                // removed ranges dimmed
                 let last = 0;
                 for (const [a, b] of [...segs, [duration, duration]]) {
                     if (a - last > 0.001) {
@@ -494,7 +494,7 @@
                     }
                     last = b;
                 }
-                // schnell: was ab dem Schlüsselbild zusätzlich mitkommt (eigentlich entfernte Bereiche)
+                // fast: what comes along additionally from the keyframe (actually removed ranges)
                 let lead = 0;
                 if (!isExact() && keyframes.length) {
                     segs.forEach(([sa], i) => {
@@ -603,7 +603,7 @@
                 render();
             };
 
-            // Wiedergabe: Abspielkopf mitführen, bei „Ergebnis abspielen“ Lücken überspringen
+            // playback: move the playhead along, skip gaps for "play result"
             let raf = 0;
             const tick = () => {
                 if (previewing) {
@@ -637,7 +637,7 @@
             video.addEventListener('seeked', draw);
             video.addEventListener('click', () => run('toggle'));
 
-            // Zeiger: Zeitleiste scrubben, Abschnitt wählen, Ränder ziehen
+            // pointer: scrub the timeline, select a segment, drag edges
             timeline.addEventListener('pointerdown', (e) => {
                 const handle = e.target.closest('.ve-cut-handle');
                 const seg = e.target.closest('[data-seg]');
@@ -678,7 +678,7 @@
                 }
                 const onMove = (ev) => move(ev.clientX);
                 const onUp = () => {
-                    // beim Loslassen bildgenau auf die gewählte Stelle
+                    // on release frame-accurate at the chosen position
                     if (scrubTarget !== null) {
                         const target = scrubTarget;
                         scrubTarget = null;
@@ -692,7 +692,7 @@
                 timeline.addEventListener('pointerup', onUp);
                 timeline.addEventListener('pointercancel', onUp);
             });
-            // Tastatur auf dem Abschnitt: Enter/Leertaste wählt ihn (Knopf)
+            // keyboard on the segment: Enter/Space selects it (button)
             layer.addEventListener('click', (e) => {
                 const seg = e.target.closest('[data-seg]');
                 if (seg && e.detail === 0) {
@@ -777,7 +777,7 @@
             render();
             timeline.focus({ preventScroll: true });
 
-            // Vorschaubilder der Zeitleiste nachladen
+            // load timeline thumbnails
             call('frames').then((json) => {
                 strip.replaceChildren(...json.frames.map((src) => el('img', { src, alt: '', loading: 'lazy', decoding: 'async' })));
                 keyframes = json.keyframes || [];
@@ -790,9 +790,9 @@
             }).catch(() => {});
         };
 
-        // ------------------------------------------------------------------------------------------ Untertitel
+        // ------------------------------------------------------------------------------------------ Subtitles
 
-        // Zeit in ms ↔ Text „1:05.250“; liest auch „65.25“, „00:01:05,250“
+        // time in ms ↔ text "1:05.250"; also reads "65.25", "00:01:05,250"
         const stamp = (ms) => {
             ms = Math.max(0, Math.round(ms));
             return time(Math.floor(ms / 1000)) + '.' + String(ms % 1000).padStart(3, '0');
@@ -917,7 +917,7 @@
                 renderList(cues.findIndex((c) => c.start === cur && c.text === ''));
             };
 
-            // Eingaben übernehmen – ohne neu zu sortieren, damit der Fokus bleibt
+            // apply inputs – without re-sorting so the focus stays
             list.addEventListener('input', (e) => {
                 const li = e.target.closest('[data-cue]');
                 const c = li && cues[Number(li.dataset.cue)];
@@ -1027,7 +1027,7 @@
             d.addEventListener('close', () => video.pause());
             cancel.addEventListener('click', () => d.close());
             remove?.addEventListener('click', async () => {
-                // zweiter Klick bestätigt
+                // second click confirms
                 if (!remove.dataset.confirm) {
                     remove.dataset.confirm = '1';
                     remove.replaceChildren(icon('fa-solid fa-trash-can'), ' ' + t.track_remove_confirm);
@@ -1065,7 +1065,7 @@
             if (!cues.length) newCue();
         };
 
-        // ------------------------------------------------------------------------------------------ Ereignisse
+        // ------------------------------------------------------------------------------------------ Events
 
         section.addEventListener('click', async (e) => {
             const open = e.target.closest('[data-ve-open]');
@@ -1099,7 +1099,7 @@
         load();
     };
 
-    // Medienliste: Warteschlange nachfragen, solange Aufträge offen sind
+    // media list: poll the queue as long as jobs are open
     const watchQueue = (box) => {
         if (box.dataset.veWatching) return;
         box.dataset.veWatching = '1';

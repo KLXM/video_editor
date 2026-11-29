@@ -29,15 +29,15 @@ use function usort;
 use const PATHINFO_FILENAME;
 
 /**
- * Untertitel und Kapitel eines Videos: WebVTT-Dateien im Medienpool, mit dem Video verknüpft (Sprache, Art,
- * Bezeichnung). Gespeichert wird immer gesäubertes WebVTT.
+ * Subtitles and chapters of a video: WebVTT files in the media pool, linked to the video (language, kind,
+ * label). Always stored as cleaned WebVTT.
  *
  * @phpstan-import-type Cue from Subtitles
  */
 final class Tracks
 {
     /**
-     * Spuren eines Videos.
+     * Tracks of a video.
      *
      * @return list<array{file: string, lang: string, role: string, label: ?string, name: string, cues: int}>
      */
@@ -55,7 +55,7 @@ final class Tracks
             ];
         }
 
-        // Reihenfolge: Untertitel vor Kapiteln, dann nach Sprache
+        // order: subtitles before chapters, then by language
         usort($list, static fn (array $a, array $b) => ['chapters' === $a['role'], $a['lang']] <=> ['chapters' === $b['role'], $b['lang']]);
 
         return $list;
@@ -73,11 +73,11 @@ final class Tracks
     }
 
     /**
-     * Spur speichern – neu angelegt (Dateiname aus Video, Sprache, Art) oder die Datei der vorhandenen ersetzt.
+     * Save a track – newly created (file name from video, language, kind) or replacing the existing one's file.
      *
      * @param list<Cue> $cues
      * @throws UserMessageException
-     * @return string Dateiname der Spur
+     * @return string file name of the track
      */
     public static function save(Media $video, ?string $track, string $lang, string $role, ?string $label, array $cues): string
     {
@@ -127,7 +127,7 @@ final class Tracks
         }
     }
 
-    /** Spur vom Video lösen und die Datei löschen, sofern sie nirgends sonst verwendet wird */
+    /** Detach a track from the video and delete the file unless it is used elsewhere */
     public static function remove(Media $video, string $track): void
     {
         if (!self::belongsTo($video->fileName, $track)) {
@@ -135,21 +135,21 @@ final class Tracks
         }
         Links::remove($video->fileName, $track, Links::TRACK);
         if (Links::isLinked($track)) {
-            // gehört auch zu einer anderen Fassung
+            // also belongs to another version
             return;
         }
         try {
             MediaHandler::delete($track);
         } catch (Throwable) {
-            // noch in Verwendung (z. B. in einem Block gewählt) – dann bleibt die Datei im Medienpool
+            // still in use (e.g. chosen in a block) – then the file stays in the media pool
         }
     }
 
     /**
-     * Nach dem Schneiden: Spuren mitnehmen – bei neuer Fassung als eigene Dateien, beim Ersetzen die vorhandenen
-     * Dateien anpassen.
+     * After cutting: take tracks along – as separate files for a new version, adjust the existing
+     * files when replacing.
      *
-     * @param list<array{float, float}> $segments erhaltene Abschnitte (bei „schnell“ ab Schlüsselbild)
+     * @param list<array{float, float}> $segments kept segments (for "fast" from the keyframe)
      * @throws UserMessageException
      */
     public static function afterCut(Media $source, string $result, array $segments): void
@@ -165,7 +165,7 @@ final class Tracks
         }
     }
 
-    /** Bezeichnung für die Auswahl im Player, z. B. „Deutsch“, „English (CC)“, „Deutsch – Kapitel“ */
+    /** Label for the selection in the player, e.g. "Deutsch", "English (CC)", "Deutsch – Kapitel" */
     public static function name(string $lang, string $role, ?string $label = null): string
     {
         if (null !== $label && '' !== trim($label)) {

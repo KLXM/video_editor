@@ -44,8 +44,8 @@ use const PREG_SPLIT_DELIM_CAPTURE;
 use const PREG_SPLIT_NO_EMPTY;
 
 /**
- * Untertitel lesen, säubern und schreiben: WebVTT und SubRip (SRT) rein, sauberes WebVTT raus. Nur erlaubte
- * WebVTT-Tags, keine STYLE-/REGION-Blöcke, Zeiten in Millisekunden.
+ * Read, clean and write subtitles: WebVTT and SubRip (SRT) in, clean WebVTT out. Only allowed
+ * WebVTT tags, no STYLE/REGION blocks, times in milliseconds.
  *
  * Cue = ['start' => ms, 'end' => ms, 'text' => '…', 'settings' => '…']
  *
@@ -58,9 +58,9 @@ final class Subtitles
     public const array ROLES = ['subtitles', 'captions', 'chapters'];
 
     /**
-     * Datei-Inhalt einlesen.
+     * Read file content.
      *
-     * @return list<Cue>|null null, wenn das keine Untertitel sind
+     * @return list<Cue>|null null if these are not subtitles
      */
     public static function parse(string $raw): ?array
     {
@@ -117,7 +117,7 @@ final class Subtitles
     }
 
     /**
-     * Cues aus einer Anfrage (Editor) oder Datei säubern: Zeiten gültig, Text bereinigt, sortiert, leere entfernt.
+     * Clean cues from a request (editor) or file: valid times, cleaned text, sorted, empty ones removed.
      *
      * @param array<mixed> $cues
      * @return list<Cue>
@@ -155,11 +155,11 @@ final class Subtitles
     }
 
     /**
-     * Zeiten nach einem Schnitt umrechnen: Cues in entfernten Teilen fallen weg, angeschnittene werden gekürzt, alles
-     * danach rückt nach vorn.
+     * Recalculate times after a cut: cues in removed parts are dropped, partially cut ones are shortened, everything
+     * after moves forward.
      *
      * @param list<Cue> $cues
-     * @param list<array{float, float}> $segments erhaltene Abschnitte in Sekunden
+     * @param list<array{float, float}> $segments kept segments in seconds
      * @return list<Cue>
      */
     public static function remap(array $cues, array $segments): array
@@ -172,7 +172,7 @@ final class Subtitles
                 $sb = (int) round($b * 1000);
                 $start = max($cue['start'], $sa);
                 $end = min($cue['end'], $sb);
-                // mindestens eine Viertelsekunde muss übrig bleiben, sonst blitzt der Text nur auf
+                // at least a quarter of a second must remain, otherwise the text only flashes
                 if ($end - $start >= 250) {
                     $out[] = ['start' => $start - $sa + $offset, 'end' => $end - $sa + $offset, 'text' => $cue['text'], 'settings' => $cue['settings']];
                 }
@@ -185,7 +185,7 @@ final class Subtitles
     }
 
     /**
-     * Fließtext aus Cues, etwa für „Text zum Video“: neuer Absatz nach Pausen ab 2 s.
+     * Plain text from cues, e.g. for "Text zum Video": new paragraph after pauses of 2 s or more.
      *
      * @param list<Cue> $cues
      * @return list<string>
@@ -214,13 +214,13 @@ final class Subtitles
         return $paragraphs;
     }
 
-    /** Sichtbarer Text eines Cues (ohne Tags, Sprecher als „Name: “) */
+    /** Visible text of a cue (without tags, speaker as "Name: ") */
     public static function plain(string $text): string
     {
         return trim(html_entity_decode(strip_tags((string) preg_replace('~<v\s+([^>]+)>~u', '$1: ', $text)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
-    /** Cue-Text: nur erlaubte WebVTT-Tags, Entities normalisiert, höchstens 500 Zeichen und 4 Zeilen */
+    /** Cue text: only allowed WebVTT tags, entities normalised, at most 500 characters and 4 lines */
     public static function cleanText(string $text): string
     {
         $text = str_replace(["\r\n", "\r"], "\n", $text);
@@ -254,7 +254,7 @@ final class Subtitles
                     $open[] = 'lang';
                     $out .= '<lang ' . $m[1] . '>';
                 }
-                // alles andere (HTML, <font>, <script> …) entfällt
+                // everything else (HTML, <font>, <script> …) is dropped
                 continue;
             }
             $out .= str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], html_entity_decode($part, ENT_QUOTES | ENT_HTML5, 'UTF-8'));

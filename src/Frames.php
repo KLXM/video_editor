@@ -17,14 +17,14 @@ use function time;
 use const GLOB_ONLYDIR;
 
 /**
- * Vorschaubilder für die Zeitleiste des Schnitt-Editors: gleichmäßig verteilte Standbilder, einmal erzeugt und
- * zwischengespeichert (öffentlich unter assets/addons/video_editor/frames, je Datei und Änderungsdatum).
+ * Thumbnails for the cut editor's timeline: evenly distributed still frames, generated once and
+ * cached (public under assets/addons/video_editor/frames, per file and modification date).
  */
 final class Frames
 {
     public const int COUNT = 16;
 
-    /** @return list<string> URLs der Bilder, leer ohne ffmpeg */
+    /** @return list<string> URLs of the images, empty without ffmpeg */
     public static function of(Media $video, float $duration): array
     {
         $ffmpeg = Ffmpeg::binary();
@@ -41,7 +41,7 @@ final class Frames
         if (!is_file($dir . '/' . $files[self::COUNT - 1])) {
             self::prune();
             Dir::create($dir);
-            // ein Aufruf: je Bild ein Eingang mit schnellem Sprung (-ss vor -i) und eine Ausgabe
+            // one call: per image one input with fast seek (-ss before -i) and one output
             $args = [$ffmpeg, '-hide_banner', '-nostdin', '-y'];
             for ($i = 0; $i < self::COUNT; ++$i) {
                 $at = ($i + 0.5) * $duration / self::COUNT;
@@ -64,7 +64,7 @@ final class Frames
         return $urls;
     }
 
-    /** Bilder, die eine Woche nicht neu erzeugt wurden, entfernen (ersetzte oder gelöschte Videos) */
+    /** Remove images that have not been regenerated for a week (replaced or deleted videos) */
     private static function prune(): void
     {
         foreach (glob(Path::addonAssets('video_editor', 'frames/*'), GLOB_ONLYDIR) ?: [] as $dir) {

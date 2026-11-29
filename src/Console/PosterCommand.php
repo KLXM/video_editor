@@ -12,7 +12,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-/** Standbild als Poster per Konsole */
+/** Still frame as poster via the console */
 #[AsCommand(name: 'video:poster', description: 'Sets a still frame of the video as poster (time in seconds)')]
 final class PosterCommand extends AbstractCommand
 {

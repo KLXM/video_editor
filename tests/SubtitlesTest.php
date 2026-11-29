@@ -52,7 +52,7 @@ final class SubtitlesTest extends TestCase
         self::assertStringNotContainsString('img', $text);
         self::assertStringNotContainsString('-->', $text);
         self::assertStringContainsString('&amp;', $text);
-        // offene Tags werden geschlossen
+        // open tags are closed
         self::assertSame(1, substr_count($text, '</i>'));
     }
 
@@ -67,7 +67,7 @@ final class SubtitlesTest extends TestCase
 
         self::assertCount(2, $cues);
         self::assertSame('A', $cues[0]['text']);
-        // Ende vor dem Anfang: eine Sekunde Dauer
+        // end before start: one second duration
         self::assertSame(2000, $cues[0]['end']);
     }
 

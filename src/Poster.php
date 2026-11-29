@@ -23,8 +23,8 @@ use function sprintf;
 use const PATHINFO_FILENAME;
 
 /**
- * Standbild an einer Stelle des Videos als Poster (JPEG im Medienpool, mit dem Video verknüpft). Gibt es schon ein
- * Poster, wird dessen Datei ersetzt – Verwendungen bleiben erhalten.
+ * Still frame at a position in the video as poster (JPEG in the media pool, linked to the video). If a poster
+ * already exists, its file is replaced – usages are kept.
  */
 final class Poster
 {
@@ -39,7 +39,7 @@ final class Poster
         Dir::create($dir);
         try {
             $output = $dir . '/' . pathinfo($video->fileName, PATHINFO_FILENAME) . '-poster.jpg';
-            // -ss vor -i: schnelles Springen, ffmpeg dekodiert ab dem Keyframe bis zur genauen Stelle
+            // -ss before -i: fast seek, ffmpeg decodes from the keyframe up to the exact position
             $result = Ffmpeg::run([
                 $ffmpeg, '-hide_banner', '-nostdin', '-y',
                 '-ss', sprintf('%.3F', max(0.0, $seconds)),

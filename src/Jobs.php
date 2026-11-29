@@ -15,9 +15,9 @@ use function json_encode;
 use const JSON_THROW_ON_ERROR;
 
 /**
- * Aufträge (Tabelle rex_video_editor_job): queued → running → done | failed | canceled.
+ * Jobs (table rex_video_editor_job): queued → running → done | failed | canceled.
  *
- * Die eigentliche Arbeit macht der {@see Worker}.
+ * The actual work is done by the {@see Worker}.
  */
 final class Jobs
 {
@@ -55,7 +55,7 @@ final class Jobs
     }
 
     /**
-     * Letzte Aufträge eines Mediums, neueste zuerst.
+     * Latest jobs of a medium, newest first.
      *
      * @return list<array<string, mixed>>
      */
@@ -68,7 +68,7 @@ final class Jobs
     }
 
     /**
-     * Offene Aufträge (laufend und wartend) aller Medien, in der Reihenfolge der Warteschlange.
+     * Open jobs (running and queued) of all media, in queue order.
      *
      * @return list<array{id: int, filename: string, status: string, progress: int}>
      */
@@ -79,7 +79,7 @@ final class Jobs
     }
 
     /**
-     * Nächster wartender Auftrag – und gleich als laufend markiert (atomar, falls zwei Worker starten).
+     * Next queued job – and marked as running right away (atomic, in case two workers start).
      *
      * @return array<string, mixed>|null
      */
@@ -121,7 +121,7 @@ final class Jobs
         $sql->update();
     }
 
-    /** Abbrechen: wartende sofort, laufende über das Abbruch-Kennzeichen (der Worker beendet ffmpeg) */
+    /** Cancel: queued ones immediately, running ones via the cancel flag (the worker stops ffmpeg) */
     public static function cancel(int $id): void
     {
         Sql::factory()->setQuery('UPDATE ' . self::TABLE . ' SET status = ?, finishdate = ? WHERE id = ? AND status = ?',
@@ -129,14 +129,14 @@ final class Jobs
         Sql::factory()->setQuery('UPDATE ' . self::TABLE . ' SET cancel = 1 WHERE id = ? AND status = ?', [$id, self::RUNNING]);
     }
 
-    /** Fehlgeschlagenen oder abgebrochenen Auftrag erneut einreihen */
+    /** Requeue a failed or cancelled job */
     public static function retry(int $id): void
     {
         Sql::factory()->setQuery('UPDATE ' . self::TABLE . ' SET status = ?, progress = 0, cancel = 0, message = NULL, result = NULL, startdate = NULL, finishdate = NULL WHERE id = ? AND status IN (?, ?)',
             [self::QUEUED, $id, self::FAILED, self::CANCELED]);
     }
 
-    /** Hängengebliebene Aufträge (Worker abgestürzt) wieder freigeben bzw. aufräumen */
+    /** Release or clean up stuck jobs (worker crashed) */
     public static function recover(int $staleSeconds): void
     {
         $limit = date('Y-m-d H:i:s', time() - $staleSeconds);

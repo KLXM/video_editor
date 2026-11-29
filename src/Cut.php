@@ -31,18 +31,18 @@ use function usort;
 use const PATHINFO_EXTENSION;
 
 /**
- * Schneiden: Abschnitte, die erhalten bleiben, werden aneinandergesetzt.
+ * Cutting: segments that are kept are joined together.
  *
- *  - schnell: ohne Neukodierung (stream copy) – sofort fertig, Schnitt am nächsten Keyframe davor
- *  - genau:   bildgenau, dafür neu kodiert (H.264/AAC bzw. VP9/Opus bei WebM)
+ *  - fast:  without re-encoding (stream copy) – done immediately, cut at the nearest keyframe before
+ *  - exact: frame-accurate, but re-encoded (H.264/AAC or VP9/Opus for WebM)
  */
 final class Cut
 {
-    /** kürzester Abschnitt in Sekunden */
+    /** shortest segment in seconds */
     public const float MIN = 0.1;
 
     /**
-     * Abschnitte aus der Anfrage prüfen: innerhalb der Dauer, sortiert, überlappende zusammengefasst.
+     * Validate segments from the request: within the duration, sorted, overlapping ones merged.
      *
      * @throws UserMessageException
      * @return list<array{float, float}>
@@ -85,7 +85,7 @@ final class Cut
     }
 
     /**
-     * Zeitpunkte der Schlüsselbilder (aus den Paketen, ohne zu dekodieren – auch bei langen Videos schnell).
+     * Timestamps of the keyframes (from the packets, without decoding – fast even for long videos).
      *
      * @return list<float>
      */
@@ -109,7 +109,7 @@ final class Cut
     }
 
     /**
-     * Schnell schneiden heißt: ab dem Schlüsselbild davor. Anfänge entsprechend vorziehen, Überlappungen zusammenfassen.
+     * Fast cutting means: from the keyframe before. Move starts back accordingly, merge overlaps.
      *
      * @param list<array{float, float}> $segments
      * @param list<float> $keyframes
@@ -151,7 +151,7 @@ final class Cut
         return $sum;
     }
 
-    /** Endung des Ergebnisses: schnell wie das Original, genau als MP4 bzw. WebM */
+    /** Extension of the result: fast like the original, exact as MP4 or WebM */
     public static function extension(string $source, bool $exact): string
     {
         $source = strtolower($source);
@@ -160,7 +160,7 @@ final class Cut
     }
 
     /**
-     * Bezeichnung, z. B. „Schnitt · 0:42“.
+     * Label, e.g. "Schnitt · 0:42".
      *
      * @param list<array{float, float}> $segments
      */
@@ -170,7 +170,7 @@ final class Cut
     }
 
     /**
-     * Arbeitsschritte für den Worker.
+     * Work steps for the worker.
      *
      * @param list<array{float, float}> $segments
      * @return list<array{args: list<string>, duration: float}>
@@ -182,7 +182,7 @@ final class Cut
         $head = [$ffmpeg, '-hide_banner', '-nostdin', '-y'];
 
         if ($exact) {
-            // ein Durchgang: trim/atrim je Abschnitt, dann concat – bildgenau
+            // one pass: trim/atrim per segment, then concat – frame-accurate
             $filter = [];
             $pads = '';
             foreach ($segments as $i => [$start, $end]) {
@@ -205,8 +205,8 @@ final class Cut
             ]];
         }
 
-        // schnell: jeden Abschnitt ohne Neukodierung herauskopieren, dann verlustfrei aneinanderhängen – die Abschnitte
-        // beginnen bereits am Schlüsselbild ({@see snap()}, im Worker)
+        // fast: copy out each segment without re-encoding, then join losslessly – the segments
+        // already start at the keyframe ({@see snap()}, in the worker)
         $copy = static fn (float $start, float $end, string $target): array => [
             'args' => [...$head, '-ss', sprintf('%.3F', $start), '-i', $input, '-t', sprintf('%.3F', $end - $start),
                 '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy', '-avoid_negative_ts', 'make_zero', ...$mp4, '-progress', 'pipe:1', '-nostats', $target],

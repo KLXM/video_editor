@@ -17,7 +17,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use function file_get_contents;
 use function is_file;
 
-/** Untertitel aus einer VTT- oder SRT-Datei übernehmen – gesäubert, als WebVTT mit dem Video verknüpft */
+/** Import subtitles from a VTT or SRT file – cleaned, linked to the video as WebVTT */
 #[AsCommand(name: 'video:subtitles', description: 'Imports subtitles (VTT/SRT) for a video; an existing track of the same language and kind is replaced')]
 final class SubtitlesCommand extends AbstractCommand
 {

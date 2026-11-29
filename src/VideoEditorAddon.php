@@ -39,17 +39,17 @@ use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_UNICODE;
 
 /**
- * Video-Editor: Videos im Medienpool analysieren, optimieren, schneiden, Poster wählen – mit ffmpeg, Aufträge im
- * Hintergrund ({@see Worker}).
+ * Video editor: analyse, optimise, cut videos in the media pool, choose posters – with ffmpeg, jobs in the
+ * background ({@see Worker}).
  */
 final class VideoEditorAddon extends Addon
 {
-    /** Endungen, die als Video gelten */
+    /** Extensions that count as video */
     public const array VIDEO = ['mp4', 'm4v', 'mov', 'webm', 'mkv', 'ogv', 'avi'];
 
-    /** Videos bearbeiten: optimieren (als neue Fassung), Poster wählen, Aufträge abbrechen */
+    /** Edit videos: optimise (as a new version), choose a poster, cancel jobs */
     public const string PERM = 'video_editor[]';
-    /** Zusätzlich: das Original durch das Ergebnis ersetzen (überschreibt die Datei) */
+    /** Additionally: replace the original with the result (overwrites the file) */
     public const string PERM_REPLACE = 'video_editor[replace]';
 
     #[Override]
@@ -101,7 +101,7 @@ final class VideoEditorAddon extends Addon
         Permission::register(self::PERM, I18n::msg('video_editor_perm'));
         Permission::register(self::PERM_REPLACE, I18n::msg('video_editor_perm_replace'), Permission::OPTIONS);
 
-        // Verknüpfungen und Aufträge gelöschter Medien aufräumen
+        // clean up links and jobs of deleted media
         Extension::register(MediaDeleted::class, static function (MediaDeleted $ep): void {
             Links::forget($ep->media->fileName);
             Jobs::deleteFor($ep->media->fileName);
@@ -110,12 +110,12 @@ final class VideoEditorAddon extends Addon
         if (!Core::isBackend() || null === Core::getUser()) {
             return;
         }
-        // auf allen Seiten: der Medienpool öffnet sich auch als Overlay über anderen Seiten
+        // on all pages: the media pool also opens as an overlay over other pages
         Asset::addCssFile($this->asset('video-editor.css'));
         Asset::addJsFile($this->asset('video-editor.js'), [Asset::JS_DEFERED => true]);
 
         if (str_starts_with(Request::get('page', 'string', ''), 'mediapool')) {
-            // Medienliste: offene Aufträge oben als Hinweis und am Vorschaubild des Videos
+            // media list: open jobs as a notice at the top and on the video's thumbnail
             Extension::register(MediaListToolbar::class, static function (MediaListToolbar $ep): string {
                 $user = Core::getUser();
                 if (null === $user || 'media' !== ($ep->subpage ?? 'media')) {
@@ -139,7 +139,7 @@ final class VideoEditorAddon extends Addon
             Extension::register(MediaDetailSidebar::class, static function (MediaDetailSidebar $ep): string {
                 $user = Core::getUser();
 
-                // ansehen (Vorschau, Analyse) darf jeder, der das Medium öffnen kann – bearbeiten nur mit Recht
+                // anyone who can open the medium may view it (preview, analysis) – editing only with permission
                 return null !== $user && self::isVideo($ep->media)
                     ? self::panel($ep->media) . $ep->subject
                     : (string) $ep->subject;
@@ -147,7 +147,7 @@ final class VideoEditorAddon extends Addon
         }
     }
 
-    /** @return array<string, string> Zustand offener Aufträge je Datei (einmal je Seitenaufruf) */
+    /** @return array<string, string> state of open jobs per file (once per page request) */
     private static function queueState(): array
     {
         static $files = null;
@@ -156,13 +156,13 @@ final class VideoEditorAddon extends Addon
         return $files ??= null !== $user ? Api::queue($user)['files'] : [];
     }
 
-    /** Darf der Benutzer Videos bearbeiten? */
+    /** May the user edit videos? */
     public static function allowed(User $user): bool
     {
         return $user->admin || $user->hasPerm(self::PERM);
     }
 
-    /** Darf er das Video sehen? Medienrecht für dessen Kategorie */
+    /** May they see the video? Media permission for its category */
     public static function mayView(User $user, Media $media): bool
     {
         $perm = $user->getComplexPerm('media');
@@ -170,7 +170,7 @@ final class VideoEditorAddon extends Addon
         return $user->admin || ($perm instanceof MediaPoolPermission && $perm->hasCategoryPerm($media->categoryId ?: null));
     }
 
-    /** Darf er das Original überschreiben? */
+    /** May they overwrite the original? */
     public static function mayReplace(User $user): bool
     {
         return $user->admin || (self::allowed($user) && $user->hasPerm(self::PERM_REPLACE));
@@ -181,7 +181,7 @@ final class VideoEditorAddon extends Addon
         return in_array(strtolower($media->getExtension()), self::VIDEO, true);
     }
 
-    /** Platzhalter in der Seitenleiste der Medien-Detailansicht – das Skript baut den Editor */
+    /** Placeholder in the sidebar of the media detail view – the script builds the editor */
     private static function panel(Media $media): string
     {
         $config = [

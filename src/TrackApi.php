@@ -21,15 +21,15 @@ use function md5;
 use function strtolower;
 
 /**
- * Untertitel für die Website (GET, öffentlich): liefert eine WebVTT- oder SRT-Datei aus dem Medienpool als text/vtt aus –
- * Webserver kennen die Endung .vtt oft nicht und schicken text/plain, das <track> ablehnt. Verknüpfte Spuren gehen
- * direkt raus, andere Dateien werden eingelesen, gesäubert (nur erlaubte WebVTT-Tags, SRT umgewandelt) und
- * zwischengespeichert.
+ * Subtitles for the website (GET, public): delivers a WebVTT or SRT file from the media pool as text/vtt –
+ * web servers often do not know the .vtt extension and send text/plain, which <track> rejects. Linked tracks go
+ * out directly, other files are read, cleaned (only allowed WebVTT tags, SRT converted) and
+ * cached.
  */
 #[AsApiFunction('video_editor_track')]
 final class TrackApi extends ApiFunction
 {
-    /** Endungen, die ausgeliefert werden */
+    /** Extensions that are delivered */
     public const array EXT = ['vtt', 'srt'];
 
     protected bool $published = true;
@@ -46,7 +46,7 @@ final class TrackApi extends ApiFunction
         }
         Response::setHeader('Cache-Control', 'public, max-age=86400');
         Response::setHeader('X-Content-Type-Options', 'nosniff');
-        // verknüpfte Spuren sind schon gesäubert; andere Dateien (z. B. in einem Block gewählt) erst einlesen
+        // linked tracks are already cleaned; other files (e.g. chosen in a block) are read first
         if ('vtt' === strtolower($media->getExtension()) && Links::isTrack($media->fileName)) {
             Response::sendFile($source, 'text/vtt; charset=utf-8');
             exit;

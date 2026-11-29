@@ -8,10 +8,10 @@ use Redaxo\Core\MediaPool\Media;
 use function date;
 
 /**
- * Verknüpfungen zwischen einem Video und daraus entstandenen Medien (Tabelle rex_video_editor_link):
- *  - version  optimierte bzw. geschnittene Fassung
- *  - poster   Standbild als Poster
- *  - track    Untertitel/Kapitel (WebVTT) mit Sprache und Art
+ * Links between a video and media created from it (table rex_video_editor_link):
+ *  - version  optimised or cut version
+ *  - poster   still frame as poster
+ *  - track    subtitles/chapters (WebVTT) with language and kind
  */
 final class Links
 {
@@ -36,7 +36,7 @@ final class Links
     }
 
     /**
-     * Verknüpfte Medien eines Videos (nur noch vorhandene).
+     * Linked media of a video (only those still existing).
      *
      * @return list<array{file: string, kind: string, label: ?string, preset: ?Preset, lang: ?string, role: ?string, date: string}>
      */
@@ -60,13 +60,13 @@ final class Links
         return $list;
     }
 
-    /** Poster eines Videos (zuletzt gewähltes) */
+    /** Poster of a video (most recently chosen) */
     public static function poster(string $source): ?string
     {
         return self::of($source, self::POSTER)[0]['file'] ?? null;
     }
 
-    /** Woraus ist dieses Medium entstanden? */
+    /** What was this medium created from? */
     public static function sourceOf(string $target): ?string
     {
         $rows = Sql::factory()->getArray('SELECT source FROM ' . self::TABLE . ' WHERE target = ? ORDER BY id DESC LIMIT 1', [$target]);
@@ -74,26 +74,26 @@ final class Links
         return isset($rows[0]) ? (string) $rows[0]['source'] : null;
     }
 
-    /** Sprache, Art und Bezeichnung einer Untertitel-Verknüpfung ändern */
+    /** Change language, kind and label of a subtitle link */
     public static function updateTrack(string $source, string $target, string $lang, string $role, ?string $label): void
     {
         Sql::factory()->setQuery('UPDATE ' . self::TABLE . ' SET lang = ?, role = ?, label = ? WHERE source = ? AND target = ? AND kind = ?',
             [$lang, $role, $label, $source, $target, self::TRACK]);
     }
 
-    /** Ist das Medium als Untertitel-Spur verknüpft? */
+    /** Is the medium linked as a subtitle track? */
     public static function isTrack(string $target): bool
     {
         return [] !== Sql::factory()->getArray('SELECT id FROM ' . self::TABLE . ' WHERE target = ? AND kind = ? LIMIT 1', [$target, self::TRACK]);
     }
 
-    /** Ist das Medium noch mit irgendeinem Video verknüpft? */
+    /** Is the medium still linked to any video? */
     public static function isLinked(string $target): bool
     {
         return [] !== Sql::factory()->getArray('SELECT id FROM ' . self::TABLE . ' WHERE target = ? LIMIT 1', [$target]);
     }
 
-    /** Eine Verknüpfung lösen */
+    /** Remove a link */
     public static function remove(string $source, string $target, string $kind): void
     {
         Sql::factory()->setQuery('DELETE FROM ' . self::TABLE . ' WHERE source = ? AND target = ? AND kind = ?', [$source, $target, $kind]);

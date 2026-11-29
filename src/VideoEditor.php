@@ -23,27 +23,27 @@ use function strtolower;
 use function substr;
 
 /**
- * Öffentliche Schnittstelle für Templates, Module und andere AddOns (z. B. fluid): was der Video-Editor zu einem
- * Video weiß – Poster und Web-Fassungen.
+ * Public interface for templates, modules and other add-ons (e.g. fluid): what the video editor knows about a
+ * video – poster and web versions.
  *
- *     echo VideoEditor::html('film.mov');                 // fertiges <video> mit Poster, Fassungen, Untertiteln
+ *     echo VideoEditor::html('film.mov');                 // complete <video> with poster, versions, subtitles
  *     echo VideoEditor::html('loop.mp4', ['background' => true]);
  *
  *     $poster = VideoEditor::poster('film.mov');          // Media|null
- *     foreach (VideoEditor::sources('film.mov') as $s) {  // beste Quelle zuerst
+ *     foreach (VideoEditor::sources('film.mov') as $s) {  // best source first
  *         echo '<source src="' . $s['url'] . '" type="' . $s['type'] . '">';
  *     }
- *     VideoEditor::tracks('film.mov');                    // Untertitel und Kapitel
- *     VideoEditor::trackUrl('film.de.srt');               // beliebige .vtt/.srt als WebVTT
- *     VideoEditor::transcript('film.de.vtt');             // Text zum Video (Absätze)
- *     VideoEditor::frameUrl('film.mov');                  // Standbild als Poster (ffmpeg)
+ *     VideoEditor::tracks('film.mov');                    // subtitles and chapters
+ *     VideoEditor::trackUrl('film.de.srt');               // any .vtt/.srt as WebVTT
+ *     VideoEditor::transcript('film.de.vtt');             // text for the video (paragraphs)
+ *     VideoEditor::frameUrl('film.mov');                  // still frame as poster (ffmpeg)
  *
- * Wer prüfen will, ob das AddOn da ist: class_exists(\Klxm\VideoEditor\VideoEditor::class).
+ * To check whether the add-on is present: class_exists(\Klxm\VideoEditor\VideoEditor::class).
  */
 final class VideoEditor
 {
-    /** Fassungen für die Auslieferung im Web – andere (stumm, Lautstärke …) bleiben eigenständige Medien */
-    /** Zuletzt gewähltes Poster des Videos */
+    /** Versions for delivery on the web – others (muted, volume …) remain separate media */
+    /** Most recently chosen poster of the video */
     public static function poster(string $file): ?Media
     {
         $poster = Links::poster($file);
@@ -52,10 +52,10 @@ final class VideoEditor
     }
 
     /**
-     * Quellen für <video> in der Reihenfolge, in der der Browser sie prüfen soll: kleinere MP4-Web-Fassungen mit
-     * Media-Query für schmale Bildschirme (480p bis 640 px, 720p bis 1280 px Breite), dann die WebM-Fassung, dann die
-     * größte MP4-Fassung – ohne MP4-Fassung das Original. Jede Adresse trägt einen Versionswert (versioned()). Mit $small (etwa für Hintergrundvideos) bleiben 1080p und
-     * WebM weg, sofern es eine kleinere Fassung gibt.
+     * Sources for <video> in the order the browser should check them: smaller MP4 web versions with
+     * media query for narrow screens (480p up to 640 px, 720p up to 1280 px width), then the WebM version, then the
+     * largest MP4 version – without an MP4 version the original. Every URL carries a version value (versioned()). With $small (e.g. for background videos) 1080p and
+     * WebM are left out, provided there is a smaller version.
      *
      * @return list<array{file: string, url: string, type: string, media: string}>
      */
@@ -71,7 +71,7 @@ final class VideoEditor
             if (Preset::Webm === $link['preset']) {
                 $webm ??= $link['file'];
             } elseif (null !== ($height = $link['preset']?->height())) {
-                // je Höhe die neueste Fassung (Links::of liefert neueste zuerst)
+                // per height the newest version (Links::of returns newest first)
                 $mp4[$height] ??= $link['file'];
             }
         }
@@ -80,7 +80,7 @@ final class VideoEditor
             unset($mp4[1080]);
         }
         $largest = array_key_last($mp4);
-        // die WebM-Fassung hat 1080p – für kleine Quellen nur, wenn es keine kleinere MP4-Fassung gibt
+        // the WebM version is 1080p – for small sources only if there is no smaller MP4 version
         if ($small && null !== $largest && $largest < 1080) {
             $webm = null;
         }
@@ -108,8 +108,8 @@ final class VideoEditor
     }
 
     /**
-     * Adresse eines Videos mit Versionswert aus dem Dateidatum: Wird eine Datei ersetzt (neu geschnitten, neu kodiert),
-     * bekommt sie eine neue Adresse – Browser, allen voran Safari, halten Videos sonst lange im Cache.
+     * URL of a video with a version value from the file date: if a file is replaced (re-cut, re-encoded),
+     * it gets a new URL – browsers, Safari above all, otherwise keep videos cached for a long time.
      */
     public static function versioned(Media $media): string
     {
@@ -119,9 +119,9 @@ final class VideoEditor
     }
 
     /**
-     * Adresse zum Bearbeiten mit dem Platzhalter __FILE__ für den Dateinamen – für Skripte, in denen sich die Auswahl
-     * ändert (Medienfelder). Null, wenn der angemeldete Benutzer keine Videos bearbeiten darf; die Medienkategorie
-     * prüft dann der Medienpool selbst.
+     * Edit URL with the placeholder __FILE__ for the file name – for scripts in which the selection
+     * changes (media fields). Null if the logged-in user may not edit videos; the media category
+     * is then checked by the media pool itself.
      */
     public static function editUrlTemplate(): ?string
     {
@@ -131,7 +131,7 @@ final class VideoEditor
     }
 
     /**
-     * Untertitel und Kapitel des Videos, Untertitel zuerst.
+     * Subtitles and chapters of the video, subtitles first.
      *
      * @return list<array{file: string, url: string, lang: string, kind: string, label: string}>
      */
@@ -149,8 +149,8 @@ final class VideoEditor
     }
 
     /**
-     * Adresse einer Untertitel- oder Kapiteldatei (.vtt oder .srt) aus dem Medienpool als gesäubertes WebVTT – auch für
-     * Dateien, die nicht mit einem Video verknüpft sind (z. B. in einem Block gewählt). Null, wenn es die Datei nicht gibt.
+     * URL of a subtitle or chapter file (.vtt or .srt) from the media pool as cleaned WebVTT – also for
+     * files not linked to a video (e.g. chosen in a block). Null if the file does not exist.
      */
     public static function trackUrl(string $file): ?string
     {
@@ -160,7 +160,7 @@ final class VideoEditor
     }
 
     /**
-     * „Text zum Video“ aus einer Untertiteldatei: Absätze nach Pausen ab 2 s.
+     * "Text zum Video" from a subtitle file: paragraphs after pauses of 2 s or more.
      *
      * @return list<string>
      */
@@ -175,8 +175,8 @@ final class VideoEditor
     }
 
     /**
-     * Automatisches Vorschaubild (Standbild per ffmpeg, Media-Manager-Typ „video_editor_poster“) – für Videos ohne
-     * gewähltes Poster. Null ohne ffmpeg.
+     * Automatic thumbnail (still frame via ffmpeg, Media Manager type "video_editor_poster") – for videos without
+     * a chosen poster. Null without ffmpeg.
      */
     public static function frameUrl(string $file): ?string
     {
@@ -184,15 +184,15 @@ final class VideoEditor
     }
 
     /**
-     * Fertiges <video>-Element.
+     * Complete <video> element.
      *
-     * Optionen:
-     *  - background (bool)  stumm, automatisch, in Schleife, ohne Bedienelemente und Untertitel; kleinere Fassung
-     *  - captions (bool|string)  Untertitel gleich einschalten: true = Sprache der Seite, oder ein Kürzel
-     *  - poster (string|false)   anderes Poster (Dateiname) oder keines
-     *  - preload (string)        metadata (Standard), none, auto
-     *  - label (string)          zugänglicher Name (aria-label)
-     *  - class (string)          CSS-Klasse
+     * Options:
+     *  - background (bool)  muted, autoplay, loop, without controls and subtitles; smaller version
+     *  - captions (bool|string)  switch subtitles on right away: true = page language, or a language code
+     *  - poster (string|false)   different poster (file name) or none
+     *  - preload (string)        metadata (default), none, auto
+     *  - label (string)          accessible name (aria-label)
+     *  - class (string)          CSS class
      *
      * @param array{background?: bool, captions?: bool|string, poster?: string|false, preload?: string, label?: string, class?: string} $options
      */
@@ -241,9 +241,9 @@ final class VideoEditor
     }
 
     /**
-     * Adresse der API des Video-Editors (mit CSRF-Token) für Skripte anderer AddOns, z. B. einen Editor, der ein
-     * Standbild als Poster setzt (POST action=poster, file, time). Null, wenn der angemeldete Benutzer keine Videos
-     * bearbeiten darf; Medienkategorie und Rechte prüft die API bei jedem Aufruf selbst.
+     * URL of the video editor's API (with CSRF token) for scripts of other add-ons, e.g. an editor that sets a
+     * still frame as poster (POST action=poster, file, time). Null if the logged-in user may not edit
+     * videos; the API checks media category and permissions itself on every call.
      */
     public static function apiUrl(): ?string
     {
@@ -252,7 +252,7 @@ final class VideoEditor
         return null !== $user && VideoEditorAddon::allowed($user) ? Url::backendController(Api::getUrlParams()) : null;
     }
 
-    /** Video im Medienpool bearbeiten (Backend) – null, wenn der angemeldete Benutzer es nicht darf */
+    /** Edit a video in the media pool (backend) – null if the logged-in user may not */
     public static function editUrl(string $file): ?string
     {
         $user = Core::getUser();

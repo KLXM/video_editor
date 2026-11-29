@@ -4,7 +4,7 @@ namespace Klxm\VideoEditor;
 
 use Redaxo\Core\Cronjob\AsCronjob;
 
-/** Holt liegengebliebene Aufträge nach, falls der Hintergrund-Start nicht geklappt hat */
+/** Catches up on stalled jobs in case the background start did not work */
 final class Cronjobs
 {
     #[AsCronjob('video_editor_work', '* * * * *')]

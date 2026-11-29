@@ -21,7 +21,7 @@ use function explode;
 use function implode;
 use function trim;
 
-/** Web-Fassungen per Konsole anlegen – etwa für viele Videos auf einmal oder beim Einrichten einer Website */
+/** Create web versions via the console – e.g. for many videos at once or when setting up a website */
 #[AsCommand(name: 'video:optimize', description: 'Queues jobs for versions of a video (e.g. web480,web720,web1080,webm)')]
 final class OptimizeCommand extends AbstractCommand
 {

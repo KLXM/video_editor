@@ -24,12 +24,12 @@ use function sprintf;
 use function unlink;
 
 /**
- * Media-Manager-Typ „video_editor_poster“: Vorschaubild für Videos ohne gewähltes Poster. Bei einem Video nimmt
- * ffmpeg ein typisches Standbild (bei etwa 10 % der Laufzeit, mindestens 1 s, höchstens 10 s; der Filter „thumbnail“
- * überspringt Abblenden), ein Bild wird nur verkleinert. Höchstens 1600 px, AVIF/WebP je nach Browser; der Media
- * Manager speichert das Ergebnis.
+ * Media Manager type "video_editor_poster": thumbnail for videos without a chosen poster. For a video, ffmpeg
+ * takes a typical still frame (at about 10 % of the duration, at least 1 s, at most 10 s; the "thumbnail" filter
+ * skips fades), an image is only downscaled. At most 1600 px, AVIF/WebP depending on the browser; the Media
+ * Manager stores the result.
  *
- *     MediaManager::getUrl('video_editor_poster', 'film.mp4')   // oder VideoEditor::frameUrl('film.mp4')
+ *     MediaManager::getUrl('video_editor_poster', 'film.mp4')   // or VideoEditor::frameUrl('film.mp4')
  */
 #[AsMediaType('video_editor_poster', maxSize: 1600)]
 final readonly class PosterType implements MediaType, NegotiatesFormat
@@ -60,7 +60,7 @@ final readonly class PosterType implements MediaType, NegotiatesFormat
         $context->image->scaleDown($this->maxSize, $this->maxSize);
     }
 
-    /** Typisches Standbild als JPEG nach $target */
+    /** Typical still frame as JPEG to $target */
     private static function frame(string $video, string $target, int $maxWidth): bool
     {
         $ffmpeg = Ffmpeg::binary();
@@ -72,7 +72,7 @@ final readonly class PosterType implements MediaType, NegotiatesFormat
         $result = Ffmpeg::run([$ffmpeg, '-nostdin', '-v', 'error', '-y', '-ss', sprintf('%.2F', $at), '-i', $video,
             '-vf', 'thumbnail=24,scale=\'min(' . $maxWidth . ',iw)\':-2', '-frames:v', '1', '-q:v', '3', $target], 20);
         if (0 !== $result['code'] || !is_file($target) || 0 === filesize($target)) {
-            // sehr kurze Videos: erstes Bild
+            // very short videos: first frame
             $result = Ffmpeg::run([$ffmpeg, '-nostdin', '-v', 'error', '-y', '-i', $video, '-frames:v', '1', '-q:v', '3', $target], 20);
         }
 

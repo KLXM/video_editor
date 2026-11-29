@@ -8,7 +8,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-/** Wartende Video-Aufträge abarbeiten (startet der Editor im Hintergrund; auch für eigene Cronjobs) */
+/** Process queued video jobs (started by the editor in the background; also for custom cronjobs) */
 #[AsCommand(name: 'video:work', description: 'Processes waiting jobs of the video editor')]
 final class WorkCommand extends AbstractCommand
 {
