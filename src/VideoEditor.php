@@ -42,6 +42,9 @@ use function substr;
  */
 final class VideoEditor
 {
+    /** Marker of a <video> whose <track> elements assets/tracks.js takes over (iOS 18 fails videos with tracks) */
+    public const string TRACKS_ATTR = 'data-video-editor-tracks';
+
     /** Versions for delivery on the web – others (muted, volume …) remain separate media */
     /** Most recently chosen poster of the video */
     public static function poster(string $file): ?Media
@@ -225,11 +228,12 @@ final class VideoEditor
             $html .= '<source src="' . escape($source['url']) . '" type="' . escape($source['type']) . '"'
                 . ('' !== $source['media'] ? ' media="' . escape($source['media']) . '"' : '') . '>';
         }
-        if (!$background) {
+        if (!$background && [] !== ($tracks = self::tracks($file))) {
+            $html = '<video ' . self::TRACKS_ATTR . substr($html, 6);   // marker for assets/tracks.js
             $captions = $options['captions'] ?? false;
             $wanted = true === $captions ? Language::getCurrent()->code : (is_string($captions) ? strtolower($captions) : null);
             $on = false;
-            foreach (self::tracks($file) as $track) {
+            foreach ($tracks as $track) {
                 $default = !$on && null !== $wanted && 'chapters' !== $track['kind'] && $track['lang'] === $wanted;
                 $on = $on || $default;
                 $html .= '<track kind="' . escape($track['kind']) . '" src="' . escape($track['url']) . '" srclang="' . escape($track['lang'])

@@ -215,6 +215,12 @@ also die kleine Datei.
 Wer den Video-Editor nur nutzen will, wenn er installiert ist, prüft vorher
 `class_exists(\Klxm\VideoEditor\VideoEditor::class)`.
 
+**Untertitel auf dem iPhone:** iOS 18 lässt ein `<video>` mit mehreren `<track>`-Elementen beim Abspielen scheitern
+([video.js #9648](https://github.com/videojs/video.js/issues/9648)). `html()` markiert Videos mit Spuren deshalb mit
+`data-video-editor-tracks`; auf der Website bindet das AddOn dann `assets/tracks.js` ein, das die Spuren per
+`addTextTrack()` übernimmt (die Spur mit `default` wird angezeigt). Eigene Ausgaben mit `tracks()` setzen dasselbe
+Attribut am `<video>` (`VideoEditor::TRACKS_ATTR`). Videos im Player von NativeCSS (≥ 1.5.2) übernimmt der Player selbst.
+
 ### fluid
 
 [fluid](https://github.com/KLXM/fluid) braucht den Video-Editor nicht, nutzt ihn aber, wenn er da ist. Der Block

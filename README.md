@@ -213,6 +213,12 @@ small file.
 To use the video editor only when it is installed, check
 `class_exists(\Klxm\VideoEditor\VideoEditor::class)` first.
 
+**Subtitles on the iPhone:** iOS 18 fails a `<video>` with several `<track>` elements when it is played
+([video.js #9648](https://github.com/videojs/video.js/issues/9648)). `html()` therefore marks videos with tracks with
+`data-video-editor-tracks`; on the website the add-on then includes `assets/tracks.js`, which takes the tracks over via
+`addTextTrack()` (the `default` track is shown). Your own output with `tracks()` sets the same attribute on the
+`<video>` (`VideoEditor::TRACKS_ATTR`). Videos in the NativeCSS player (≥ 1.5.2) are handled by the player itself.
+
 ### fluid
 
 [fluid](https://github.com/KLXM/fluid) doesn't need the video editor but uses it when present. The “Video” block then

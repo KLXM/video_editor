@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.6 – 2026-11-29
+
+- **Untertitel auf dem iPhone:** iOS 18 lässt Videos mit mehreren Untertitelspuren (`<track>`) beim Abspielen scheitern („Video konnte nicht geladen werden“). Videos aus `VideoEditor::html()` mit Spuren tragen jetzt `data-video-editor-tracks`; auf der Website lädt das AddOn dann `assets/tracks.js` (nur auf Seiten mit solchen Videos). Das Skript übernimmt die Spuren per `addTextTrack()` und WebVTT-Abruf; Untertitel-Menü des Browsers und iOS-Vollbild funktionieren, die Spur mit `default` wird angezeigt. Ohne JavaScript bleiben die `<track>`-Elemente.
+- README (de/en): Abschnitt dazu unter „Für Entwickler“.
+
 ## 1.0.0-beta.5 – 2026-11-28
 
 - **Versionswert in den Adressen:** `VideoEditor::sources()`, die Ausgabe `VideoEditor::html()` (Quellen und Vorschaubild) und die Bearbeitungsansicht hängen einen Wert aus dem Dateidatum an (`?v=…`, neu: `VideoEditor::versioned()`). Ein ersetztes Video – neu geschnitten oder neu kodiert – bekommt so eine neue Adresse; Browser, allen voran Safari auf iPhone und Mac, liefern sonst lange die alte Fassung aus dem Cache.

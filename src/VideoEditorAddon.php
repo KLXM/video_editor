@@ -10,6 +10,8 @@ use Redaxo\Core\Database\Column;
 use Redaxo\Core\Database\Index;
 use Redaxo\Core\Database\Table;
 use Redaxo\Core\ExtensionPoint\Extension;
+use Redaxo\Core\ExtensionPoint\ExtensionPoint;
+use Redaxo\Core\Http\Response;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaDeleted;
@@ -28,7 +30,10 @@ use function in_array;
 use function is_file;
 use function json_encode;
 use function Redaxo\Core\View\escape;
+use function str_contains;
 use function str_starts_with;
+use function strripos;
+use function substr_replace;
 use function strtolower;
 
 use const JSON_HEX_AMP;
@@ -106,6 +111,21 @@ final class VideoEditorAddon extends Addon
             Links::forget($ep->media->fileName);
             Jobs::deleteFor($ep->media->fileName);
         });
+
+        // website: subtitles of <video data-video-editor-tracks> by script instead of <track> (iOS 18, assets/tracks.js)
+        if (!Core::isBackend()) {
+            $script = $this->asset('tracks.js');
+            Extension::register('OUTPUT_FILTER', static function (ExtensionPoint $ep) use ($script): string {
+                $html = (string) $ep->subject;
+                if (!str_contains($html, VideoEditor::TRACKS_ATTR) || str_contains($html, 'video_editor/tracks.js')) {
+                    return $html;
+                }
+                $tag = '<script src="' . escape($script) . '" nonce="' . escape(Response::getNonce()) . '" defer></script>';
+                $pos = strripos($html, '</body>');
+
+                return false === $pos ? $html . $tag : substr_replace($html, $tag, $pos, 0);
+            });
+        }
 
         if (!Core::isBackend() || null === Core::getUser()) {
             return;
