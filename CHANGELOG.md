@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.7 – 2026-11-30
+
+- Poster als WebP statt AVIF: entstehen beim ersten Aufruf viel schneller.
+
 ## 1.0.0-beta.6 – 2026-11-29
 
 - **Untertitel auf dem iPhone:** iOS 18 lässt Videos mit mehreren Untertitelspuren (`<track>`) beim Abspielen scheitern („Video konnte nicht geladen werden“). Videos aus `VideoEditor::html()` mit Spuren tragen jetzt `data-video-editor-tracks`; auf der Website lädt das AddOn dann `assets/tracks.js` (nur auf Seiten mit solchen Videos). Das Skript übernimmt die Spuren per `addTextTrack()` und WebVTT-Abruf; Untertitel-Menü des Browsers und iOS-Vollbild funktionieren, die Spur mit `default` wird angezeigt. Ohne JavaScript bleiben die `<track>`-Elemente.

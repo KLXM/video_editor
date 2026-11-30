@@ -2,13 +2,14 @@
 
 namespace Klxm\VideoEditor;
 
+use Intervention\Image\Format;
+use Override;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\MediaManager\AsMediaType;
 use Redaxo\Core\MediaManager\Exception\MediaNotFoundException;
 use Redaxo\Core\MediaManager\MediaContext;
 use Redaxo\Core\MediaManager\MediaType;
 use Redaxo\Core\MediaManager\NegotiatesFormat;
-use Redaxo\Core\MediaManager\NegotiatesImageFormats;
 
 use function bin2hex;
 use function dirname;
@@ -34,8 +35,6 @@ use function unlink;
 #[AsMediaType('video_editor_poster', maxSize: 1600)]
 final readonly class PosterType implements MediaType, NegotiatesFormat
 {
-    use NegotiatesImageFormats;
-
     public const string NAME = 'video_editor_poster';
     public const array VIDEO = ['mp4', 'm4v', 'webm', 'mov', 'ogv', 'mkv'];
 
@@ -77,5 +76,12 @@ final readonly class PosterType implements MediaType, NegotiatesFormat
         }
 
         return 0 === $result['code'] && is_file($target) && filesize($target) > 0;
+    }
+
+    /** WebP only: encoding AVIF takes seconds on the first request */
+    #[Override]
+    public function negotiableFormats(): array
+    {
+        return [Format::WEBP];
     }
 }
