@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.8 – 2026-12-08
+
+- Backend: Zwei Werte nutzten Variablen, die es im REDAXO-Core nicht gibt. Die Zeitleiste ist jetzt warm-dunkel passend zum Backend statt kühl blau, der Abstand unter der Vorschau fest.
+
 ## 1.0.0-beta.7 – 2026-11-30
 
 - Poster als WebP statt AVIF: entstehen beim ersten Aufruf viel schneller.
