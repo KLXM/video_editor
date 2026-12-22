@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0-beta.9 – unveröffentlicht
+## 1.0.0-beta.9 – 2026-12-22
 
 - **Medienpool des neuen Cores** (REDAXO-Core #6891): Der Hinweis auf laufende Aufträge über der Medienliste kommt jetzt aus dem Skript und erscheint damit auch im Overlay, in dem der Core `MediaListToolbar` nicht mehr aufruft. Die Anzeige am Vorschaubild jedes Videos wird wieder laufend aktualisiert.
 
