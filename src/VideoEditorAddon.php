@@ -17,7 +17,6 @@ use Redaxo\Core\Http\Request;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaDeleted;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaDetailSidebar;
 use Redaxo\Core\MediaPool\ExtensionPoint\MediaListThumbnail;
-use Redaxo\Core\MediaPool\ExtensionPoint\MediaListToolbar;
 use Redaxo\Core\MediaPool\Media;
 use Redaxo\Core\MediaPool\MediaPoolPermission;
 use Redaxo\Core\Security\Permission;
@@ -133,20 +132,11 @@ final class VideoEditorAddon extends Addon
         // on all pages: the media pool also opens as an overlay over other pages
         Asset::addCssFile($this->asset('video-editor.css'));
         Asset::addJsFile($this->asset('video-editor.js'), [Asset::JS_DEFERED => true]);
+        Asset::setJsProperty('video_editor_queue', ['url' => Url::backendController(Api::getUrlParams()), 'done' => I18n::msg('video_editor_queue_done')]);
 
         if (str_starts_with(Request::get('page', 'string', ''), 'mediapool')) {
-            // media list: open jobs as a notice at the top and on the video's thumbnail
-            Extension::register(MediaListToolbar::class, static function (MediaListToolbar $ep): string {
-                $user = Core::getUser();
-                if (null === $user || 'media' !== ($ep->subpage ?? 'media')) {
-                    return (string) $ep->subject;
-                }
-                $queue = Api::queue($user);
-
-                return $ep->subject . '<p class="ve-queue" data-ve-queue="' . escape(Url::backendController(Api::getUrlParams())) . '" data-ve-done="'
-                    . escape(I18n::msg('video_editor_queue_done')) . '"' . ('' === $queue['summary'] ? ' hidden' : '') . '><i class="rex-icon fa-solid fa-film" aria-hidden="true"></i> <span>'
-                    . escape($queue['summary']) . '</span></p>';
-            });
+            // media list: open jobs on the video's thumbnail; the notice above the list (open jobs) adds
+            // assets/video-editor.js below the core's toolbar – also in the overlay, where the core has no toolbar hook
             Extension::register(MediaListThumbnail::class, static function (MediaListThumbnail $ep): string {
                 if (!self::isVideo($ep->media)) {
                     return (string) $ep->subject;

@@ -1131,11 +1131,30 @@
                 setTimeout(tick, 15000);
             }
         };
-        setTimeout(tick, 4000);
+        setTimeout(tick, box.dataset.veNow ? 0 : 4000);
+    };
+
+    // media list (page or overlay): notice of open jobs below the core's toolbar
+    const addQueue = (root) => {
+        const cfg = window.rex?.video_editor_queue;
+        const toolbar = root.querySelector?.('.rex-mediapool-toolbar');
+        if (!cfg || !toolbar || toolbar.parentElement.querySelector(':scope > [data-ve-queue]')) return;
+        const box = document.createElement('p');
+        box.className = 've-queue';
+        box.hidden = true;
+        box.dataset.veQueue = cfg.url;
+        box.dataset.veDone = cfg.done || '';
+        box.dataset.veNow = '1';
+        const icon = document.createElement('i');
+        icon.className = 'rex-icon fa-solid fa-film';
+        icon.setAttribute('aria-hidden', 'true');
+        box.append(icon, ' ', document.createElement('span'));
+        toolbar.after(box);
     };
 
     const scan = (root = document) => {
         root.querySelectorAll?.('section[data-video-editor]').forEach(init);
+        addQueue(root);
         root.querySelectorAll?.('[data-ve-queue]').forEach(watchQueue);
     };
     scan();
