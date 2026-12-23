@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0-beta.10 – unveröffentlicht
+## 1.0.0-beta.10 – 2026-12-23
 
 - An den REDAXO-Core angepasst (#6906, typisierte Extension Points für Start, Ausgabe und Sitzung): die Ausgabe hängt an `ResponseOutputFilter`. **Verlangt** REDAXO-Core 6.x ab #6906.
 
