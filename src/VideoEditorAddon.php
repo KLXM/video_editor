@@ -11,6 +11,7 @@ use Redaxo\Core\Database\Index;
 use Redaxo\Core\Database\Table;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
+use Redaxo\Core\Http\ExtensionPoint\ResponseOutputFilter;
 use Redaxo\Core\Http\Response;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
@@ -114,7 +115,7 @@ final class VideoEditorAddon extends Addon
         // website: subtitles of <video data-video-editor-tracks> by script instead of <track> (iOS 18, assets/tracks.js)
         if (!Core::isBackend()) {
             $script = $this->asset('tracks.js');
-            Extension::register('OUTPUT_FILTER', static function (ExtensionPoint $ep) use ($script): string {
+            Extension::register(ResponseOutputFilter::class, static function (ExtensionPoint $ep) use ($script): string {
                 $html = (string) $ep->subject;
                 if (!str_contains($html, VideoEditor::TRACKS_ATTR) || str_contains($html, 'video_editor/tracks.js')) {
                     return $html;
